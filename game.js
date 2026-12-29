@@ -392,6 +392,7 @@ function saveGame() {
 function enterGameScreen() {
   document.getElementById('title-screen').classList.remove('active');
   document.getElementById('game-screen').classList.add('active');
+  initExploreArena();
   renderAll();
   renderNode(state.nodeId);
 }
@@ -909,7 +910,138 @@ function openSettingsModal() {
   modal.classList.remove('hidden');
 }
 
-/* ================= EMBER PARTICLES ================= */
+/* ================= 2D CHARACTER MOVEMENT ARENA ================= */
+let arenaInitialized = false;
+
+function initExploreArena() {
+  if (arenaInitialized) return;
+  arenaInitialized = true;
+
+  const canvas = document.getElementById('explore-canvas');
+  const ctx = canvas.getContext('2d');
+  const keys = { up: false, down: false, left: false, right: false };
+
+  const player = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    vx: 0,
+    vy: 0,
+    speed: 0.65,
+    friction: 0.84,
+    radius: 14
+  };
+
+  let mote = spawnMote();
+
+  function spawnMote() {
+    return {
+      x: 40 + Math.random() * (canvas.width - 80),
+      y: 30 + Math.random() * (canvas.height - 60),
+      pulse: 0
+    };
+  }
+
+  // Keyboard Controls
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') keys.up = true;
+    if (k === 'arrowdown' || k === 's') keys.down = true;
+    if (k === 'arrowleft' || k === 'a') keys.left = true;
+    if (k === 'arrowright' || k === 'd') keys.right = true;
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') keys.up = false;
+    if (k === 'arrowdown' || k === 's') keys.down = false;
+    if (k === 'arrowleft' || k === 'a') keys.left = false;
+    if (k === 'arrowright' || k === 'd') keys.right = false;
+  });
+
+  // Mobile Touch / Pointer D-Pad Controls
+  document.querySelectorAll('.dpad-btn').forEach((btn) => {
+    const dir = btn.dataset.dir;
+    const start = (e) => { e.preventDefault(); keys[dir] = true; };
+    const stop = (e) => { e.preventDefault(); keys[dir] = false; };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+    btn.addEventListener('pointercancel', stop);
+  });
+
+  function update() {
+    if (keys.up) player.vy -= player.speed;
+    if (keys.down) player.vy += player.speed;
+    if (keys.left) player.vx -= player.speed;
+    if (keys.right) player.vx += player.speed;
+
+    player.vx *= player.friction;
+    player.vy *= player.friction;
+
+    player.x += player.vx;
+    player.y += player.vy;
+
+    // Keep within bounds
+    player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
+    player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+
+    // Check magical mote collection
+    const dx = player.x - mote.x;
+    const dy = player.y - mote.y;
+    if (Math.hypot(dx, dy) < player.radius + 10) {
+      if (state) {
+        state.gold += 2;
+        state.hero.mp = Math.min(state.hero.maxMp, state.hero.mp + 2);
+        renderAll();
+      }
+      mote = spawnMote();
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle grid floor
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    // Draw collectible magical mote
+    mote.pulse += 0.08;
+    const moteR = 6 + Math.sin(mote.pulse) * 2;
+    ctx.beginPath();
+    ctx.arc(mote.x, mote.y, moteR, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(96, 165, 250, 0.85)';
+    ctx.shadowColor = '#60a5fa';
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Draw Player Aura
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius + 4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.18)';
+    ctx.fill();
+
+    // Draw Player Avatar
+    ctx.font = '22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(state ? state.hero.icon : '⚔️', player.x, player.y);
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
 function initEmbers() {
   const canvas = document.getElementById('ember-canvas');
   const ctx = canvas.getContext('2d');
