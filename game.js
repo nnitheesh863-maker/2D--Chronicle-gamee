@@ -538,7 +538,7 @@ function checkSavedGame() {
   try {
     const saved = JSON.parse(raw);
     const node = STORY_NODES[saved.nodeId] || STORY_NODES.start;
-    summary.textContent = `${saved.hero.name} (Lv. ${saved.level}) — ${node.title}`;
+    summary.textContent = `${saved.hero.name} (Lv. ${saved.level} • Score: ${saved.score || 0}) — ${node.title}`;
     btnContinue.disabled = false;
     btnContinue.onclick = () => {
       state = saved;
@@ -1100,8 +1100,11 @@ function bindUIEvents() {
 
     const newGame = document.createElement('button');
     newGame.className = 'btn btn-outline';
-    newGame.textContent = 'Return to Title Screen';
-    newGame.onclick = () => location.reload();
+    newGame.textContent = '💾 Save & Exit to Home';
+    newGame.onclick = () => {
+      saveGame();
+      location.reload();
+    };
 
     actions.append(resume, newGame);
     modal.classList.remove('hidden');
