@@ -642,12 +642,46 @@ function shakeElement(id) {
   el.classList.add('shake');
 }
 
+function updateWelcomeMessage(name) {
+  const clean = name.trim();
+  const msgEl = document.getElementById('welcome-message');
+  if (clean) {
+    msgEl.textContent = `Welcome, ${clean}! Your chronicle awaits...`;
+  } else {
+    msgEl.textContent = 'Welcome, Traveler! Enter your name to begin your chronicle.';
+  }
+}
+
 /* ================= UI EVENTS ================= */
 function bindUIEvents() {
   // Home Screen Buttons
   document.getElementById('btn-play').addEventListener('click', () => {
+    const savedName = localStorage.getItem(PLAYER_NAME_KEY) || '';
+    const input = document.getElementById('player-name-input');
+    input.value = savedName;
+    updateWelcomeMessage(savedName);
+    document.getElementById('title-screen').classList.remove('active');
+    document.getElementById('name-screen').classList.add('active');
+    input.focus();
+  });
+
+  document.getElementById('player-name-input').addEventListener('input', (e) => {
+    updateWelcomeMessage(e.target.value);
+  });
+
+  document.getElementById('btn-start-game').addEventListener('click', () => {
+    const rawName = document.getElementById('player-name-input').value.trim();
+    const finalName = rawName || 'Traveler';
+    localStorage.setItem(PLAYER_NAME_KEY, finalName);
+    document.getElementById('name-screen').classList.remove('active');
+    document.getElementById('title-screen').classList.add('active');
     document.getElementById('home-menu').classList.add('hidden');
     document.getElementById('class-select-section').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-name-back').addEventListener('click', () => {
+    document.getElementById('name-screen').classList.remove('active');
+    document.getElementById('title-screen').classList.add('active');
   });
 
   document.getElementById('btn-back-home').addEventListener('click', () => {
