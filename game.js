@@ -291,6 +291,7 @@ function createInitialState(classId) {
   return {
     classId,
     nodeId: 'start',
+    score: 0,
     gold: 25,
     xp: 0,
     xpNext: 100,
@@ -472,6 +473,7 @@ function renderAll() {
   document.getElementById('hud-hp-bar').style.width = `${Math.max(0, (h.hp / h.maxHp) * 100)}%`;
   document.getElementById('hud-mp-text').textContent = `${h.mp} / ${h.maxMp}`;
   document.getElementById('hud-mp-bar').style.width = `${Math.max(0, (h.mp / h.maxMp) * 100)}%`;
+  document.getElementById('hud-score').textContent = state.score || 0;
   document.getElementById('hud-gold').textContent = state.gold;
   document.getElementById('hud-xp').textContent = `${state.xp}/${state.xpNext}`;
 
@@ -535,6 +537,15 @@ function renderNode(nodeId) {
   document.getElementById('hud-location').textContent = node.title;
   document.getElementById('scene-chapter').textContent = node.chapter;
   document.getElementById('scene-title').textContent = node.title;
+
+  const lvlObj = WORLD_LEVELS.find((l) => l.nodeId === nodeId);
+  const lvlNum = lvlObj ? lvlObj.level : 1;
+  const missionEl = document.getElementById('mission-progress');
+  if (missionEl) {
+    missionEl.textContent = nodeId === 'start'
+      ? `Level 1 / 10 • Mission: Collect 3 Magical Keys (0/3)`
+      : `Level ${lvlNum} / 10 • ${node.title}`;
+  }
 
   if (node.combat) {
     startCombat(node.combat, node.winNext);
