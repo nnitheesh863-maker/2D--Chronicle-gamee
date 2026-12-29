@@ -136,6 +136,9 @@ function unlockNextLevel(nextLvl) {
   if (nextLvl > current && nextLvl <= 10) {
     localStorage.setItem(UNLOCKED_LEVEL_KEY, String(nextLvl));
   }
+  if (state) {
+    state.score = (state.score || 0) + 100;
+  }
 }
 
 const STORY_NODES = {

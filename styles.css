@@ -736,6 +736,18 @@ html, body {
   color: var(--text-main);
 }
 
+.mission-progress {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--gold-light);
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  padding: 0.22rem 0.75rem;
+  display: inline-block;
+}
+
 /* ================= 2D EXPLORATION ARENA ================= */
 .explore-arena {
   position: relative;
