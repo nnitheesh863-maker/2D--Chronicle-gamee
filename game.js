@@ -790,8 +790,12 @@ function addChronicle(text) {
 /* ================= COMBAT ENGINE ================= */
 function startCombat(enemyKey, winNext) {
   const template = ENEMIES[enemyKey];
+  const diff = localStorage.getItem(DIFFICULTY_KEY) || 'normal';
+  const mult = diff === 'easy' ? 0.75 : diff === 'hard' ? 1.35 : 1;
+  const scaledHp = Math.round(template.hp * mult);
+  const scaledAtk = Math.round(template.atk * mult);
   combatState = {
-    enemy: { ...template, maxHp: template.hp },
+    enemy: { ...template, hp: scaledHp, maxHp: scaledHp, atk: scaledAtk },
     winNext,
     guarding: false,
     busy: false
@@ -1102,6 +1106,39 @@ function bindUIEvents() {
     actions.append(resume, newGame);
     modal.classList.remove('hidden');
   });
+}
+
+function openSettingsPage() {
+  document.getElementById('title-screen').classList.remove('active');
+  document.getElementById('settings-screen').classList.add('active');
+  document.getElementById('toggle-music').textContent = SoundManager.musicMuted ? 'OFF' : 'ON';
+  document.getElementById('toggle-sfx').textContent = SoundManager.sfxMuted ? 'OFF' : 'ON';
+  document.getElementById('select-difficulty').value = localStorage.getItem(DIFFICULTY_KEY) || 'normal';
+  document.getElementById('select-language').value = localStorage.getItem(LANGUAGE_KEY) || 'en';
+}
+
+function applyLanguage(lang) {
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const playSpan = document.querySelector('#btn-play .menu-btn-text');
+  const contSpan = document.querySelector('#btn-continue .menu-btn-text');
+  const setSpan = document.querySelector('#btn-settings .menu-btn-text');
+  if (playSpan) playSpan.textContent = t.play;
+  if (contSpan) contSpan.textContent = t.continue;
+  if (setSpan) setSpan.textContent = t.settings;
+
+  const setHeading = document.getElementById('settings-heading');
+  const lblMusic = document.getElementById('lbl-music');
+  const lblSfx = document.getElementById('lbl-sfx');
+  const lblDiff = document.getElementById('lbl-difficulty');
+  const lblLang = document.getElementById('lbl-language');
+  const btnBack = document.getElementById('btn-settings-back');
+
+  if (setHeading) setHeading.textContent = t.settingsTitle;
+  if (lblMusic) lblMusic.textContent = t.music;
+  if (lblSfx) lblSfx.textContent = t.sfx;
+  if (lblDiff) lblDiff.textContent = t.difficulty;
+  if (lblLang) lblLang.textContent = t.language;
+  if (btnBack) btnBack.textContent = t.back;
 }
 
 function openSettingsModal() {
