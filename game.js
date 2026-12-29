@@ -8,6 +8,33 @@ const SELECTED_CLASS_KEY = 'chronicle_selected_class';
 const UNLOCKED_LEVEL_KEY = 'chronicle_unlocked_level';
 const MUSIC_MUTED_KEY = 'chronicle_music_muted';
 const SFX_MUTED_KEY = 'chronicle_sfx_muted';
+const DIFFICULTY_KEY = 'chronicle_difficulty';
+const LANGUAGE_KEY = 'chronicle_language';
+
+const TRANSLATIONS = {
+  en: {
+    play: '⚔️ Play',
+    continue: '📜 Continue',
+    settings: '⚙️ Settings',
+    settingsTitle: 'Settings',
+    music: '🎵 Background Music',
+    sfx: '🔊 Sound Effects',
+    difficulty: '⚔️ Difficulty',
+    language: '🌐 Language',
+    back: '← Back'
+  },
+  ta: {
+    play: '⚔️ விளையாடு',
+    continue: '📜 தொடரவும்',
+    settings: '⚙️ அமைப்புகள்',
+    settingsTitle: 'அமைப்புகள்',
+    music: '🎵 பின்னணி இசை',
+    sfx: '🔊 ஒலி விளைவுகள்',
+    difficulty: '⚔️ கடினத்தன்மை',
+    language: '🌐 மொழி',
+    back: '← பின்செல்'
+  }
+};
 
 /* ================= WEB AUDIO (MUSIC & SFX) ================= */
 const SoundManager = {
@@ -414,6 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderClassSelection();
   checkSavedGame();
   bindUIEvents();
+  applyLanguage(localStorage.getItem(LANGUAGE_KEY) || 'en');
 });
 
 function renderClassSelection() {
@@ -985,7 +1013,31 @@ function bindUIEvents() {
     document.getElementById('home-menu').classList.remove('hidden');
   });
 
-  document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+  document.getElementById('btn-settings').addEventListener('click', openSettingsPage);
+
+  document.getElementById('btn-settings-back').addEventListener('click', () => {
+    document.getElementById('settings-screen').classList.remove('active');
+    document.getElementById('title-screen').classList.add('active');
+  });
+
+  document.getElementById('toggle-music').addEventListener('click', (e) => {
+    const on = SoundManager.toggleMusic();
+    e.target.textContent = on ? 'ON' : 'OFF';
+  });
+
+  document.getElementById('toggle-sfx').addEventListener('click', (e) => {
+    const on = SoundManager.toggleSfx();
+    e.target.textContent = on ? 'ON' : 'OFF';
+  });
+
+  document.getElementById('select-difficulty').addEventListener('change', (e) => {
+    localStorage.setItem(DIFFICULTY_KEY, e.target.value);
+  });
+
+  document.getElementById('select-language').addEventListener('change', (e) => {
+    localStorage.setItem(LANGUAGE_KEY, e.target.value);
+    applyLanguage(e.target.value);
+  });
 
   // Combat buttons
   document.querySelectorAll('.action-btn').forEach((btn) => {
