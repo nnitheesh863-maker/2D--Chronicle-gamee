@@ -5,6 +5,20 @@
 const SAVE_KEY = 'chronicle_save_v1';
 const PLAYER_NAME_KEY = 'chronicle_player_name';
 const SELECTED_CLASS_KEY = 'chronicle_selected_class';
+const UNLOCKED_LEVEL_KEY = 'chronicle_unlocked_level';
+
+const WORLD_LEVELS = [
+  { level: 1, name: 'The Ancient Book', icon: '📖', lockSymbol: '🔒', nodeId: 'start' },
+  { level: 2, name: 'Whispering Oak', icon: '🔥', lockSymbol: '🗝️', nodeId: 'oak_ember' },
+  { level: 3, name: 'Sunken Well', icon: '💧', lockSymbol: '⛓️', nodeId: 'woods_shrine' },
+  { level: 4, name: 'Sunken Sanctum', icon: '⚔️', lockSymbol: '🛡️', nodeId: 'sanctum_gate' },
+  { level: 5, name: 'Obsidian Spire', icon: '✨', lockSymbol: '🔮', nodeId: 'spire_ascent' },
+  { level: 6, name: 'Ash-Veil Pass', icon: '🌫️', lockSymbol: '🕯️', nodeId: 'woods_ambush' },
+  { level: 7, name: 'Ruined Watchtower', icon: '🏰', lockSymbol: '⚡', nodeId: 'watchtower_loot' },
+  { level: 8, name: 'Codex Sanctum', icon: '📜', lockSymbol: '🧿', nodeId: 'gate_runes' },
+  { level: 9, name: 'Crown of Ashes', icon: '🐉', lockSymbol: '💀', nodeId: 'boss_threshold' },
+  { level: 10, name: 'Dawn of Oakhaven', icon: '🌅', lockSymbol: '👑', nodeId: 'victory' }
+];
 
 const CLASSES = {
   vanguard: {
@@ -296,10 +310,48 @@ function renderClassSelection() {
   });
 
   confirmBtn.onclick = () => {
-    if (selectedId) startNewGame(selectedId);
+    if (selectedId) {
+      state = createInitialState(selectedId);
+      saveGame();
+      openWorldMap();
+    }
   };
 
   updateSelectionUI();
+}
+
+function openWorldMap() {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+  document.getElementById('map-screen').classList.add('active');
+  renderWorldMap();
+}
+
+function renderWorldMap() {
+  const grid = document.getElementById('world-map-grid');
+  const unlocked = parseInt(localStorage.getItem(UNLOCKED_LEVEL_KEY) || '1', 10);
+  grid.innerHTML = '';
+
+  WORLD_LEVELS.forEach((lvl) => {
+    const isUnlocked = lvl.level <= unlocked;
+    const btn = document.createElement('button');
+    btn.className = `map-node ${isUnlocked ? '' : 'locked'}`;
+    btn.disabled = !isUnlocked;
+    btn.innerHTML = `
+      <span class="map-node-num">Level ${lvl.level}</span>
+      <span class="map-node-icon">${isUnlocked ? lvl.icon : lvl.lockSymbol}</span>
+      <span class="map-node-name">${lvl.name}</span>
+      <span class="map-node-status">${isUnlocked ? 'Unlocked' : 'Locked'}</span>
+    `;
+    if (isUnlocked) {
+      btn.addEventListener('click', () => {
+        state.nodeId = lvl.nodeId;
+        saveGame();
+        document.getElementById('map-screen').classList.remove('active');
+        enterGameScreen();
+      });
+    }
+    grid.appendChild(btn);
+  });
 }
 
 function checkSavedGame() {
@@ -745,6 +797,13 @@ function bindUIEvents() {
   document.getElementById('btn-name-back').addEventListener('click', () => {
     document.getElementById('name-screen').classList.remove('active');
     document.getElementById('title-screen').classList.add('active');
+  });
+
+  document.getElementById('btn-map-home').addEventListener('click', () => {
+    document.getElementById('map-screen').classList.remove('active');
+    document.getElementById('title-screen').classList.add('active');
+    document.getElementById('class-select-section').classList.add('hidden');
+    document.getElementById('home-menu').classList.remove('hidden');
   });
 
   document.getElementById('btn-back-home').addEventListener('click', () => {

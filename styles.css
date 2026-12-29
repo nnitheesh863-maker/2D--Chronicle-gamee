@@ -393,6 +393,131 @@ html, body {
   gap: 0.75rem;
 }
 
+/* ================= WORLD MAP SCREEN ================= */
+#map-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+
+.map-container {
+  max-width: 1040px;
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-gold);
+  animation: fadeIn 0.5s ease-out;
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.map-header .btn-sm {
+  position: absolute;
+  left: 0;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.map-title-group .section-heading {
+  margin-bottom: 0.2rem;
+}
+
+.map-subtitle {
+  font-family: var(--font-prose);
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.world-map-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+}
+
+.map-node {
+  background: var(--bg-card);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 0.75rem;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.12);
+}
+
+.map-node:hover:not(:disabled) {
+  transform: translateY(-4px);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 24px rgba(246, 226, 122, 0.35);
+}
+
+.map-node.locked {
+  background: rgba(14, 16, 22, 0.7);
+  border-color: var(--border-subtle);
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.map-node-num {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+
+.map-node.locked .map-node-num {
+  color: var(--text-muted);
+}
+
+.map-node-icon {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.map-node-name {
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.map-node-status {
+  font-size: 0.72rem;
+  color: var(--gold-light);
+}
+
+.map-node.locked .map-node-status {
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .world-map-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .map-header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .map-header .btn-sm {
+    position: static;
+    align-self: flex-start;
+  }
+}
+
 /* ================= BUTTONS ================= */
 .btn {
   font-family: var(--font-heading);
