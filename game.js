@@ -6,6 +6,90 @@ const SAVE_KEY = 'chronicle_save_v1';
 const PLAYER_NAME_KEY = 'chronicle_player_name';
 const SELECTED_CLASS_KEY = 'chronicle_selected_class';
 const UNLOCKED_LEVEL_KEY = 'chronicle_unlocked_level';
+const MUSIC_MUTED_KEY = 'chronicle_music_muted';
+const SFX_MUTED_KEY = 'chronicle_sfx_muted';
+
+/* ================= WEB AUDIO (MUSIC & SFX) ================= */
+const SoundManager = {
+  ctx: null,
+  musicTimer: null,
+  musicMuted: localStorage.getItem(MUSIC_MUTED_KEY) === 'true',
+  sfxMuted: localStorage.getItem(SFX_MUTED_KEY) === 'true',
+  noteIdx: 0,
+  melody: [293.66, 349.23, 440.0, 523.25, 440.0, 349.23, 329.63, 392.0], // D4, F4, A4, C5, A4, F4, E4, G4
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+    if (!this.musicMuted && !this.musicTimer) {
+      this.startMusic();
+    }
+  },
+
+  startMusic() {
+    if (this.musicMuted || this.musicTimer || !this.ctx) return;
+    this.musicTimer = setInterval(() => {
+      if (this.musicMuted || !this.ctx) return;
+      const freq = this.melody[this.noteIdx % this.melody.length];
+      this.noteIdx += 1;
+      this.playTone(freq, 'triangle', 0.45, 0.035);
+    }, 520);
+  },
+
+  stopMusic() {
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+  },
+
+  toggleMusic() {
+    this.musicMuted = !this.musicMuted;
+    localStorage.setItem(MUSIC_MUTED_KEY, String(this.musicMuted));
+    if (this.musicMuted) this.stopMusic();
+    else { this.init(); this.startMusic(); }
+    return !this.musicMuted;
+  },
+
+  toggleSfx() {
+    this.sfxMuted = !this.sfxMuted;
+    localStorage.setItem(SFX_MUTED_KEY, String(this.sfxMuted));
+    return !this.sfxMuted;
+  },
+
+  playTone(freq, type = 'sine', duration = 0.15, vol = 0.08) {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + duration);
+  },
+
+  playClick() {
+    if (this.sfxMuted) return;
+    this.init();
+    this.playTone(620, 'sine', 0.08, 0.06);
+  },
+
+  playReward() {
+    if (this.sfxMuted) return;
+    this.init();
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      setTimeout(() => this.playTone(f, 'triangle', 0.22, 0.09), i * 85);
+    });
+  }
+};
 
 const WORLD_LEVELS = [
   { level: 1, name: 'Mysterious Forest', icon: '🌲', lockSymbol: '🔒', nodeId: 'start' },
@@ -852,6 +936,13 @@ function updateWelcomeMessage(name) {
 
 /* ================= UI EVENTS ================= */
 function bindUIEvents() {
+  // Global button click sound & music auto-start
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button')) {
+      SoundManager.playClick();
+    }
+  });
+
   // Home Screen Buttons
   document.getElementById('btn-play').addEventListener('click', () => {
     const savedName = localStorage.getItem(PLAYER_NAME_KEY) || '';
