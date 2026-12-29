@@ -973,17 +973,94 @@ html, body {
   font-weight: 600;
 }
 
-/* ================= MAIN LAYOUT ================= */
+/* ================= MAIN 3-COLUMN RPG LAYOUT ================= */
 .game-layout {
   display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
+  grid-template-columns: 340px 1fr 310px;
+  gap: 0.9rem;
+  padding: 0.9rem 1.15rem;
   flex: 1;
   overflow: hidden;
-  max-width: 1360px;
   width: 100%;
   margin: 0 auto;
+}
+
+.world3d-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-gold);
+  position: relative;
+}
+
+.explore-arena {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  background: radial-gradient(circle at 50% 45%, #161829 0%, #090a10 100%);
+  overflow: hidden;
+  flex: 1;
+}
+
+#explore-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.world3d-hud-top {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.world3d-badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--gold-light);
+  background: rgba(11, 12, 16, 0.78);
+  border: 1px solid var(--border-gold);
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.controls-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1.25rem;
+  background: rgba(12, 14, 22, 0.94);
+  border-top: 1px solid var(--border-gold);
+  gap: 1rem;
+  z-index: 10;
+}
+
+.controls-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.controls-hint strong {
+  color: var(--gold-light);
+}
+
+.controls-footer .touch-dpad {
+  display: flex;
+  position: static;
+  flex-direction: row;
+  gap: 0.4rem;
 }
 
 .stage-panel {
@@ -1683,6 +1760,20 @@ html, body {
 
   .combat-actions {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .controls-hint {
+    display: none;
+  }
+
+  .controls-footer {
+    justify-content: center;
+    padding: 0.45rem;
+    margin-bottom: 3.4rem;
+  }
+
+  .world3d-panel {
+    min-height: 220px;
   }
 
   .mobile-nav {

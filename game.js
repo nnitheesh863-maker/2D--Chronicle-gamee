@@ -10,6 +10,7 @@ const MUSIC_MUTED_KEY = 'chronicle_music_muted';
 const SFX_MUTED_KEY = 'chronicle_sfx_muted';
 const DIFFICULTY_KEY = 'chronicle_difficulty';
 const LANGUAGE_KEY = 'chronicle_language';
+const GRAPHICS_KEY = 'chronicle_graphics';
 const BADGES_KEY = 'chronicle_badges';
 const SCOREBOARD_KEY = 'chronicle_scoreboard';
 
@@ -1110,6 +1111,21 @@ function bindUIEvents() {
     applyLanguage(e.target.value);
   });
 
+  document.getElementById('select-graphics').addEventListener('change', (e) => {
+    localStorage.setItem(GRAPHICS_KEY, e.target.value);
+    if (typeof window.applyGraphicsQuality === 'function') {
+      window.applyGraphicsQuality(e.target.value);
+    }
+  });
+
+  document.getElementById('toggle-fullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
   // Combat buttons
   document.querySelectorAll('.action-btn').forEach((btn) => {
     btn.addEventListener('click', () => handleCombatAction(btn.dataset.action));
@@ -1191,6 +1207,7 @@ function openSettingsPage() {
   document.getElementById('toggle-sfx').textContent = SoundManager.sfxMuted ? 'OFF' : 'ON';
   document.getElementById('select-difficulty').value = localStorage.getItem(DIFFICULTY_KEY) || 'normal';
   document.getElementById('select-language').value = localStorage.getItem(LANGUAGE_KEY) || 'en';
+  document.getElementById('select-graphics').value = localStorage.getItem(GRAPHICS_KEY) || 'medium';
 }
 
 function applyLanguage(lang) {
@@ -1604,48 +1621,19 @@ function initExploreArena() {
   arenaInitialized = true;
 
   const canvas = document.getElementById('explore-canvas');
-  const ctx = canvas.getContext('2d');
   const keys = { up: false, down: false, left: false, right: false };
 
-  const player = {
-    x: canvas.width / 2,
-    y: canvas.height / 2,
-    vx: 0,
-    vy: 0,
-    speed: 0.65,
-    friction: 0.84,
-    radius: 14
-  };
-
-  let mote = spawnMote();
-  let forestKeys = [];
-  window.resetArenaKeys = function () {
-    forestKeys = [
-      { x: 90 + Math.random() * 100, y: 40 + Math.random() * 40, collected: false },
-      { x: 280 + Math.random() * 100, y: 90 + Math.random() * 50, collected: false },
-      { x: 470 + Math.random() * 100, y: 40 + Math.random() * 90, collected: false }
-    ];
-  };
-  window.resetArenaKeys();
-  const trees = [
-    { x: 55, y: 35 }, { x: 190, y: 135 }, { x: 430, y: 35 }, { x: 585, y: 130 }
-  ];
-
-  function spawnMote() {
-    return {
-      x: 40 + Math.random() * (canvas.width - 80),
-      y: 30 + Math.random() * (canvas.height - 60),
-      pulse: 0
-    };
-  }
-
-  // Keyboard Controls
+  // Keyboard Controls (WASD / Arrows + Space for Special Power)
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (k === 'arrowup' || k === 'w') keys.up = true;
     if (k === 'arrowdown' || k === 's') keys.down = true;
     if (k === 'arrowleft' || k === 'a') keys.left = true;
     if (k === 'arrowright' || k === 'd') keys.right = true;
+    if (e.code === 'Space' && document.getElementById('game-screen').classList.contains('active')) {
+      e.preventDefault();
+      activateSpecialPower();
+    }
   });
 
   window.addEventListener('keyup', (e) => {
@@ -1656,7 +1644,7 @@ function initExploreArena() {
     if (k === 'arrowright' || k === 'd') keys.right = false;
   });
 
-  // Mobile Touch / Pointer D-Pad Controls
+  // Touch / Pointer D-Pad Controls
   document.querySelectorAll('.dpad-btn').forEach((btn) => {
     const dir = btn.dataset.dir;
     const start = (e) => { e.preventDefault(); keys[dir] = true; };
@@ -1667,40 +1655,164 @@ function initExploreArena() {
     btn.addEventListener('pointercancel', stop);
   });
 
-  function update() {
-    if (keys.up) player.vy -= player.speed;
-    if (keys.down) player.vy += player.speed;
-    if (keys.left) player.vx -= player.speed;
-    if (keys.right) player.vx += player.speed;
+  if (typeof window.THREE === 'undefined') return;
 
-    player.vx *= player.friction;
-    player.vy *= player.friction;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x090b14);
+  scene.fog = new THREE.FogExp2(0x090b14, 0.045);
 
-    player.x += player.vx;
-    player.y += player.vy;
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+  camera.position.set(0, 9, 11);
 
-    // Keep within bounds
-    player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
-    player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+  window.applyGraphicsQuality = (q) => {
+    const dpr = q === 'high' ? Math.min(window.devicePixelRatio, 2) : q === 'medium' ? 1.25 : 0.85;
+    renderer.setPixelRatio(dpr);
+    renderer.shadowMap.enabled = q !== 'low';
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  };
+  window.applyGraphicsQuality(localStorage.getItem(GRAPHICS_KEY) || 'medium');
 
-    // Check magical mote collection
-    const dx = player.x - mote.x;
-    const dy = player.y - mote.y;
-    if (Math.hypot(dx, dy) < player.radius + 10) {
+  function resize3D() {
+    const parent = canvas.parentElement;
+    if (!parent) return;
+    const w = parent.clientWidth || 600;
+    const h = parent.clientHeight || 360;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize3D);
+  resize3D();
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0x8a94b8, 0.65));
+  const dirLight = new THREE.DirectionalLight(0xf6e27a, 1.1);
+  dirLight.position.set(8, 14, 8);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+
+  const heroLight = new THREE.PointLight(0xd4af37, 1.5, 10);
+  scene.add(heroLight);
+
+  // Ground Plane
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(32, 32),
+    new THREE.MeshStandardMaterial({ color: 0x141824, roughness: 0.85, metalness: 0.15 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const gridHelper = new THREE.GridHelper(32, 16, 0x3b3322, 0x1e2230);
+  gridHelper.position.y = 0.01;
+  scene.add(gridHelper);
+
+  // 3D Hero Character
+  const heroGroup = new THREE.Group();
+  const bodyMesh = new THREE.Mesh(
+    new THREE.ConeGeometry(0.5, 1.3, 8),
+    new THREE.MeshStandardMaterial({ color: 0xd4af37, emissive: 0x332200, roughness: 0.4 })
+  );
+  bodyMesh.position.y = 0.7;
+  bodyMesh.castShadow = true;
+  const headMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.3, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf6e27a, emissive: 0x443300 })
+  );
+  headMesh.position.y = 1.55;
+  headMesh.castShadow = true;
+  heroGroup.add(bodyMesh, headMesh);
+  scene.add(heroGroup);
+
+  const envGroup = new THREE.Group();
+  scene.add(envGroup);
+
+  let keyMeshes = [];
+  window.resetArenaKeys = function () {
+    keyMeshes.forEach((m) => scene.remove(m));
+    keyMeshes = [];
+    [[-5, -4], [5, -3], [0, 5]].forEach(([kx, kz]) => {
+      const km = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.45, 0),
+        new THREE.MeshStandardMaterial({ color: 0xf6e27a, emissive: 0xd4af37, emissiveIntensity: 0.7 })
+      );
+      km.position.set(kx, 0.85, kz);
+      km.userData = { collected: false };
+      scene.add(km);
+      keyMeshes.push(km);
+    });
+
+    while (envGroup.children.length) envGroup.remove(envGroup.children[0]);
+    const lvlObj = WORLD_LEVELS.find((l) => l.nodeId === (state && state.nodeId));
+    const lvl = lvlObj ? lvlObj.level : 1;
+    const badge = document.getElementById('world3d-theme-badge');
+    if (badge && lvlObj) badge.textContent = `${lvlObj.icon} ${lvlObj.name}`;
+
+    const propColor = lvl <= 2 ? 0x1e4d3b : lvl <= 4 ? 0x2a3b5c : lvl <= 7 ? 0x3d2645 : 0x5c1d1d;
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const dist = 8.5 + (i % 2) * 2;
+      const prop = new THREE.Mesh(
+        lvl <= 2 ? new THREE.ConeGeometry(0.9, 2.8, 6) : new THREE.BoxGeometry(1.1, 3.2, 1.1),
+        new THREE.MeshStandardMaterial({ color: propColor, roughness: 0.8 })
+      );
+      prop.position.set(Math.cos(angle) * dist, 1.4, Math.sin(angle) * dist);
+      prop.castShadow = true;
+      envGroup.add(prop);
+    }
+  };
+  window.resetArenaKeys();
+
+  const orbMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.35, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x2563eb, emissiveIntensity: 0.9 })
+  );
+  orbMesh.position.set(3, 0.7, 2);
+  scene.add(orbMesh);
+
+  let vx = 0, vz = 0, t = 0;
+
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+    t += 0.04;
+
+    const accel = 0.035;
+    if (keys.up) vz -= accel;
+    if (keys.down) vz += accel;
+    if (keys.left) vx -= accel;
+    if (keys.right) vx += accel;
+
+    vx *= 0.85;
+    vz *= 0.85;
+
+    heroGroup.position.x = Math.max(-10, Math.min(10, heroGroup.position.x + vx));
+    heroGroup.position.z = Math.max(-10, Math.min(10, heroGroup.position.z + vz));
+    heroGroup.position.y = Math.sin(t * 2) * 0.06;
+    heroLight.position.set(heroGroup.position.x, 2.2, heroGroup.position.z);
+
+    camera.position.x += (heroGroup.position.x * 0.55 - camera.position.x) * 0.06;
+    camera.position.z += (heroGroup.position.z * 0.55 + 10.5 - camera.position.z) * 0.06;
+    camera.lookAt(heroGroup.position.x, 0.6, heroGroup.position.z);
+
+    orbMesh.position.y = 0.7 + Math.sin(t * 2.5) * 0.18;
+    if (heroGroup.position.distanceTo(orbMesh.position) < 1.1) {
       if (state) {
         state.gold += 2;
         state.hero.mp = Math.min(state.hero.maxMp, state.hero.mp + 2);
         renderAll();
       }
-      mote = spawnMote();
+      orbMesh.position.set((Math.random() - 0.5) * 14, 0.7, (Math.random() - 0.5) * 14);
     }
 
-    // Check 3 Hidden Keys collection in any level
-    if (state && state.levelProgress) {
-      forestKeys.forEach((k) => {
-        if (!k.collected && Math.hypot(player.x - k.x, player.y - k.y) < player.radius + 14) {
-          k.collected = true;
-          const count = forestKeys.filter((fk) => fk.collected).length;
+    keyMeshes.forEach((km) => {
+      if (!km.userData.collected) {
+        km.rotation.y += 0.04;
+        km.position.y = 0.85 + Math.sin(t * 2) * 0.15;
+        if (heroGroup.position.distanceTo(km.position) < 1.15 && state && state.levelProgress) {
+          km.userData.collected = true;
+          km.visible = false;
+          const count = keyMeshes.filter((m) => m.userData.collected).length;
           state.levelProgress.keys = count;
           state.keys = count;
           state.score = (state.score || 0) + 50;
@@ -1710,83 +1822,12 @@ function initExploreArena() {
           renderAll();
           saveGame();
         }
-      });
-    }
+      }
+    });
+
+    renderer.render(scene, camera);
   }
-
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Subtle grid floor
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.06)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < canvas.width; x += 40) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-    }
-    for (let y = 0; y < canvas.height; y += 40) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-    }
-
-    // Draw Mysterious Forest trees & 3 Hidden Keys
-    if (state && state.levelProgress) {
-      ctx.font = '24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      trees.forEach((t) => ctx.fillText('🌲', t.x, t.y));
-
-      forestKeys.forEach((k) => {
-        if (!k.collected) {
-          ctx.beginPath();
-          ctx.arc(k.x, k.y, 14, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(246, 226, 122, 0.22)';
-          ctx.fill();
-          ctx.font = '20px sans-serif';
-          ctx.fillText('🗝️', k.x, k.y);
-        }
-      });
-
-      const lp = state.levelProgress;
-      const allDone = lp.keys >= lp.keysReq && lp.puzzle;
-      ctx.font = '600 13px Inter, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = allDone ? '#34d399' : '#f6e27a';
-      ctx.fillText(
-        allDone ? '✅ All Objectives Complete!' : `🗝️ Keys: ${lp.keys}/${lp.keysReq} | 🧩 Puzzle: ${lp.puzzle ? '✅' : '❌'}`,
-        12,
-        20
-      );
-    }
-
-    // Draw collectible magical mote
-    mote.pulse += 0.08;
-    const moteR = 6 + Math.sin(mote.pulse) * 2;
-    ctx.beginPath();
-    ctx.arc(mote.x, mote.y, moteR, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(96, 165, 250, 0.85)';
-    ctx.shadowColor = '#60a5fa';
-    ctx.shadowBlur = 14;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Draw Player Aura
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius + 4, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.18)';
-    ctx.fill();
-
-    // Draw Player Avatar
-    ctx.font = '22px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(state ? state.hero.icon : '⚔️', player.x, player.y);
-  }
-
-  function loop() {
-    update();
-    draw();
-    requestAnimationFrame(loop);
-  }
-  loop();
+  animate3D();
 }
 function initEmbers() {
   const canvas = document.getElementById('ember-canvas');

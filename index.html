@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
   <!-- Atmospheric Ember Canvas -->
@@ -146,6 +147,31 @@
             <option value="ta">தமிழ் (Tamil)</option>
           </select>
         </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">🖥️ Graphics Quality</span>
+            <span class="setting-sub">3D shadows, lighting &amp; particles</span>
+          </div>
+          <select id="select-graphics" class="setting-select">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">⛶ Fullscreen Mode</span>
+            <span class="setting-sub">Immersive display</span>
+          </div>
+          <button id="toggle-fullscreen" class="btn btn-gold btn-sm">Toggle</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">⌨️ Keyboard Controls</span>
+            <span class="setting-sub">WASD / Arrow Keys to Move • Space: Power</span>
+          </div>
+          <span class="stat-tag">Active</span>
+        </div>
       </div>
     </div>
   </div>
@@ -239,29 +265,15 @@
       </div>
     </header>
 
-    <!-- Main Content Grid -->
+    <!-- Main 3-Column RPG Layout -->
     <main class="game-layout">
-      <!-- Left / Center: Story & Combat Stage -->
+      <!-- LEFT PANEL: Mission Objectives, Story & Combat -->
       <section id="panel-adventure" class="stage-panel active-mobile-panel">
         <div class="scene-banner" id="scene-banner">
           <div class="scene-overlay"></div>
           <div class="scene-chapter" id="scene-chapter">Chapter I</div>
-          <h2 class="scene-title" id="scene-title">The Ashen Gate</h2>
-          <div class="mission-progress" id="mission-progress">Level 1 / 10 • Mission: Collect 3 Magical Keys (0/3)</div>
-        </div>
-
-        <!-- Interactive 2D Character Movement Arena -->
-        <div class="explore-arena">
-          <canvas id="explore-canvas" width="640" height="180" aria-label="Character Exploration Arena"></canvas>
-          <div class="explore-hint">Move: WASD / Arrows • 🔵 Blue Orb: +2 Coins &amp; +2 MP</div>
-          <div class="touch-dpad" aria-label="Touch Movement Controls">
-            <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
-            <div class="dpad-mid">
-              <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
-              <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
-              <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
-            </div>
-          </div>
+          <h2 class="scene-title" id="scene-title">The Mysterious Forest</h2>
+          <div class="mission-progress" id="mission-progress">Level 1 / 10 • 🗝️ Keys: 0/3 | 🧩 Puzzle: ❌</div>
         </div>
 
         <!-- Narrative View -->
@@ -319,7 +331,18 @@
         </div>
       </section>
 
-      <!-- Right Sidebar: Character, Inventory & Chronicle -->
+      <!-- CENTER STAGE: 3D Fantasy Environment & Animated Character -->
+      <section id="panel-world3d" class="world3d-panel">
+        <div class="explore-arena">
+          <canvas id="explore-canvas" aria-label="3D Fantasy World"></canvas>
+          <div class="world3d-hud-top">
+            <span id="world3d-theme-badge" class="world3d-badge">🌲 Whispering Forest</span>
+            <span class="world3d-badge">🔵 Blue Orb: +2 Coins &amp; +2 MP • 🗝️ Keys: Collect 3</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Inventory, Stats & Chronicle -->
       <aside id="panel-sidebar" class="sidebar-panel">
         <div class="sidebar-tabs">
           <button class="tab-btn active" data-tab="inventory">🎒 Gear &amp; Bag</button>
@@ -357,6 +380,17 @@
         </div>
       </aside>
     </main>
+
+    <!-- Bottom Movement Controls Bar -->
+    <footer class="controls-footer" aria-label="Movement Controls">
+      <div class="controls-hint">⌨️ <strong>WASD / Arrow Keys</strong> to Move • <strong>Space</strong>: Special Power</div>
+      <div class="touch-dpad" aria-label="Touch Movement Controls">
+        <button class="dpad-btn" data-dir="left" aria-label="Move Left">◀</button>
+        <button class="dpad-btn" data-dir="up" aria-label="Move Up">▲</button>
+        <button class="dpad-btn" data-dir="down" aria-label="Move Down">▼</button>
+        <button class="dpad-btn" data-dir="right" aria-label="Move Right">▶</button>
+      </div>
+    </footer>
 
     <!-- Mobile Bottom Navigation -->
     <nav class="mobile-nav" aria-label="Mobile Navigation">
