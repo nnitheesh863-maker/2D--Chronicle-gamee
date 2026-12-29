@@ -181,70 +181,98 @@ const STORY_NODES = {
     winNext: 'oak_ember'
   },
   oak_ember: {
-    chapter: 'Chapter II',
-    title: 'The Fragment of Ember',
+    chapter: 'Level 2 • Ember Woods',
+    title: 'The Whispering Oak',
     text: [
-      'At the heart of the Whispering Oak, a hollow trunk pulses with warm, amber light. Nestled inside is the Fragment of Ember—a crystalline shard humming with ancient fire.',
-      'As you claim it, the shard melts into the blank pages of your book, inscribing a blazing verse. Suddenly, a Gloomfang Wolf emerges from the shadows!'
+      'At the heart of the Whispering Oak, a hollow trunk pulses with warm, amber light. Nestled inside is the Fragment of Ember.',
+      'As you claim it, a Gloomfang Wolf lunges from the shadows!'
     ],
     choices: [
-      { text: 'Defend the Fragment and fight the Gloomfang Wolf', tag: 'Combat', combat: 'gloomwolf', winNext: 'woods_shrine', effect: () => addChronicle('Discovered the Fragment of Ember!') },
-      { text: 'Toss a handful of gold-wrapped rations to distract it', tag: 'Costs 15 Gold', reqGold: 15, next: 'woods_shrine', effect: (s) => { s.gold -= 15; addChronicle('Discovered the Fragment of Ember and slipped past the wolf.'); } }
+      { text: 'Fight the Gloomfang Wolf', tag: 'Combat', combat: 'gloomwolf', winNext: 'woods_shrine', effect: () => { unlockNextLevel(3); addChronicle('Level 2 Complete! Unlocked Level 3.'); } },
+      { text: 'Distract it with gold-wrapped rations (15 Gold)', tag: 'Costs 15 Gold', reqGold: 15, next: 'woods_shrine', effect: (s) => { s.gold -= 15; unlockNextLevel(3); addChronicle('Level 2 Complete! Unlocked Level 3.'); } }
     ]
   },
   woods_shrine: {
-    chapter: 'Chapter II',
-    title: 'The Sunken Well — Fragment of Mist',
+    chapter: 'Level 3 • Moonlit Waters',
+    title: 'The Sunken Well',
     text: [
-      'Following the book’s glowing ink, you reach an old moon-shrine beside a sunken well. A hooded merchant warms her hands nearby, while a pale blue Fragment of Mist hovers just above the water.',
-      'You reach out and absorb the Fragment of Mist into the Codex, revealing a second chapter of forgotten magic.'
+      'Silver mist rises from an ancient moon-shrine beside a sunken well. A hooded merchant offers supplies while the Fragment of Mist shimmers above the water.'
     ],
     choices: [
-      { text: 'Buy a Crimson Potion (20 Gold)', tag: '20 Gold', reqGold: 20, next: 'woods_shrine', effect: (s) => { s.gold -= 20; addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 }); addChronicle('Purchased a Crimson Potion from the wandering merchant.'); } },
-      { text: 'Buy a Runed Steel Blade (+7 ATK, 45 Gold)', tag: '45 Gold', reqGold: 45, next: 'woods_shrine', effect: (s) => { s.gold -= 45; equipItem({ name: 'Runed Steel Blade', type: 'weapon', atk: 7 }); addChronicle('Purchased and equipped Runed Steel Blade.'); } },
-      { text: 'Rest at the Moon Shrine (Restore HP & MP)', tag: 'Rest', next: 'sanctum_gate', effect: (s) => { s.hero.hp = s.hero.maxHp; s.hero.mp = s.hero.maxMp; addChronicle('Claimed the Fragment of Mist and rested at the shrine.'); } },
-      { text: 'Descend into the Sunken Sanctum for the final fragment', next: 'sanctum_gate', effect: () => addChronicle('Claimed the Fragment of Mist.') }
+      { text: 'Buy a Crimson Potion (20 Gold)', tag: '20 Gold', reqGold: 20, next: 'woods_shrine', effect: (s) => { s.gold -= 20; addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 }); } },
+      { text: 'Buy a Runed Steel Blade (+7 ATK, 45 Gold)', tag: '45 Gold', reqGold: 45, next: 'woods_shrine', effect: (s) => { s.gold -= 45; equipItem({ name: 'Runed Steel Blade', type: 'weapon', atk: 7 }); } },
+      { text: 'Claim the Fragment of Mist & Rest (Unlock Level 4)', tag: 'Complete Level 3', next: 'sanctum_gate', effect: (s) => { s.hero.hp = s.hero.maxHp; s.hero.mp = s.hero.maxMp; unlockNextLevel(4); addChronicle('Level 3 Complete! Unlocked Level 4.'); } }
     ]
   },
   sanctum_gate: {
-    chapter: 'Chapter III',
+    chapter: 'Level 4 • Flooded Ruins',
     title: 'The Sunken Sanctum',
     text: [
       'Stone steps descend into a flooded cathedral of obsidian. Guarding the central bridge stands a towering Blighted Knight, its rusted greatsword humming with dark resonance.'
     ],
     choices: [
-      { text: 'Challenge the Blighted Knight', tag: 'Combat', combat: 'blightknight', winNext: 'spire_ascent' }
+      { text: 'Challenge the Blighted Knight', tag: 'Combat', combat: 'blightknight', winNext: 'spire_ascent', effect: () => { unlockNextLevel(5); addChronicle('Level 4 Complete! Unlocked Level 5.'); } }
     ]
   },
   spire_ascent: {
-    chapter: 'Chapter III',
-    title: 'The Fragment of Starlight',
+    chapter: 'Level 5 • Starlit Heights',
+    title: 'The Obsidian Spire',
     text: [
-      'At the top of the Obsidian Spire, the final Fragment of Starlight floats above a shattered altar. As you touch it, all three fragments unite within the ancient book, illuminating the sky! A Cinder Wraith rises to stop you!'
+      'At the top of the Obsidian Spire, the Fragment of Starlight floats above a shattered altar. A Cinder Wraith rises from the braziers to stop you!'
     ],
     choices: [
-      { text: 'Banish the Cinder Wraith with the awakened Codex', tag: 'Combat', combat: 'cinderwraith', winNext: 'boss_threshold', effect: () => addChronicle('Discovered the Fragment of Starlight — The Ancient Book is complete!') }
+      { text: 'Banish the Cinder Wraith', tag: 'Combat', combat: 'cinderwraith', winNext: 'woods_ambush', effect: () => { unlockNextLevel(6); addChronicle('Level 5 Complete! Unlocked Level 6.'); } }
+    ]
+  },
+  woods_ambush: {
+    chapter: 'Level 6 • Shifting Fog',
+    title: 'Ash-Veil Pass',
+    text: [
+      'Thick volcanic fog blankets Ash-Veil Pass. A towering Ash-Veil Warden—a stone-and-ember construct—blocks the narrow ridge!'
+    ],
+    choices: [
+      { text: 'Battle the Ash-Veil Warden', tag: 'Hard Combat', combat: 'veilwarden', winNext: 'watchtower_loot', effect: () => { unlockNextLevel(7); addChronicle('Level 6 Complete! Unlocked Level 7.'); } }
+    ]
+  },
+  watchtower_loot: {
+    chapter: 'Level 7 • Stormy Crags',
+    title: 'The Ruined Watchtower',
+    text: [
+      'Lightning cracks above the ruined watchtower. A Void Stalker swoops down from the battlements, guarding a hidden royal cache!'
+    ],
+    choices: [
+      { text: 'Slay the Void Stalker', tag: 'Hard Combat', combat: 'voidstalker', winNext: 'gate_runes', effect: (s) => { s.gold += 50; unlockNextLevel(8); addChronicle('Level 7 Complete! Unlocked Level 8.'); } }
+    ]
+  },
+  gate_runes: {
+    chapter: 'Level 8 • Arcane Vault',
+    title: 'Codex Sanctum',
+    text: [
+      'You enter the Codex Sanctum, where floating runes test your mastery. Your Ancient Book resonates with full power, restoring your spirit for the final battle.'
+    ],
+    choices: [
+      { text: 'Absorb the Sanctum’s Blessing (Full Heal & +4 ATK)', tag: 'Unlock Level 9', next: 'boss_threshold', effect: (s) => { s.hero.hp = s.hero.maxHp; s.hero.mp = s.hero.maxMp; s.hero.atk += 4; unlockNextLevel(9); addChronicle('Level 8 Complete! Unlocked Level 9.'); } }
     ]
   },
   boss_threshold: {
-    chapter: 'Chapter IV',
+    chapter: 'Level 9 • Final Confrontation',
     title: 'Crown of Ashes',
     text: [
-      'The completed Codex hovers beside you, its pages radiating pure starlight. Seated upon a throne of fused blades is Malakor, The Ash-Born.',
-      'He rises, wings unfurling like burning banners. "You dare bring that cursed book here? Let us see if your chronicle ends in ash!"'
+      'Seated upon a throne of fused blades is Malakor, The Ash-Born. He rises, wings unfurling like burning banners. "Let us see if your chronicle ends in ash!"'
     ],
     choices: [
-      { text: 'Face Malakor, The Ash-Born', tag: 'Final Boss', combat: 'malakor', winNext: 'victory' }
+      { text: 'Face Malakor, The Ash-Born', tag: 'Final Boss', combat: 'malakor', winNext: 'victory', effect: () => { unlockNextLevel(10); addChronicle('Level 9 Complete! Unlocked Level 10.'); } }
     ]
   },
   victory: {
-    chapter: 'Epilogue',
-    title: 'Dawn Over Oakhaven',
+    chapter: 'Level 10 • Epilogue',
+    title: 'Dawn of Oakhaven',
     text: [
-      'With a final, echoing strike, Malakor’s Crown of Ashes shatters into harmless light. The ancient book closes gently, its golden sigil fading into peace.',
-      'The storm above Oakhaven parts, revealing the first true sunrise in a decade. Your name—and the legend of the three fragments—will be sung for generations.'
+      'With Malakor defeated, the Crown of Ashes shatters into harmless light. The storm parts, revealing the first true sunrise Oakhaven has seen in a decade.',
+      'You have conquered all 10 levels of CHRONICLE! Your legend will be sung for generations.'
     ],
     choices: [
+      { text: 'Return to World Map', next: 'open_map' },
       { text: 'Begin a New Chronicle', next: 'restart' }
     ]
   }
@@ -489,6 +517,10 @@ function renderAll() {
 }
 
 function renderNode(nodeId) {
+  if (nodeId === 'open_map') {
+    openWorldMap();
+    return;
+  }
   if (nodeId === 'restart') {
     localStorage.removeItem(SAVE_KEY);
     location.reload();
