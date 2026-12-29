@@ -1316,6 +1316,7 @@ function initExploreArena() {
         if (!k.collected && Math.hypot(player.x - k.x, player.y - k.y) < player.radius + 14) {
           k.collected = true;
           const count = forestKeys.filter((fk) => fk.collected).length;
+          state.keys = count;
           state.score = (state.score || 0) + 50;
           const missionEl = document.getElementById('mission-progress');
           if (missionEl) {
