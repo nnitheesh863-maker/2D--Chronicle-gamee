@@ -4,6 +4,7 @@
 
 const SAVE_KEY = 'chronicle_save_v1';
 const PLAYER_NAME_KEY = 'chronicle_player_name';
+const SELECTED_CLASS_KEY = 'chronicle_selected_class';
 
 const CLASSES = {
   vanguard: {
@@ -259,14 +260,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function renderClassSelection() {
   const grid = document.getElementById('class-grid');
+  const confirmBtn = document.getElementById('btn-confirm-class');
+  let selectedId = localStorage.getItem(SELECTED_CLASS_KEY) || null;
   grid.innerHTML = '';
+
+  const updateSelectionUI = () => {
+    grid.querySelectorAll('.class-card').forEach((c) => {
+      c.classList.toggle('selected', c.dataset.classId === selectedId);
+    });
+    confirmBtn.disabled = !selectedId;
+  };
+
   Object.values(CLASSES).forEach((cls) => {
     const card = document.createElement('button');
     card.className = 'class-card';
+    card.dataset.classId = cls.id;
     card.innerHTML = `
       <div class="class-icon">${cls.icon}</div>
       <div class="class-name">${cls.name}</div>
       <p class="class-desc">${cls.desc}</p>
+      <div class="class-skill-tag">✨ ${cls.skill.name}</div>
       <div class="class-stats">
         <span class="stat-tag">HP ${cls.hp}</span>
         <span class="stat-tag">MP ${cls.mp}</span>
@@ -274,9 +287,19 @@ function renderClassSelection() {
         <span class="stat-tag">DEF ${cls.def}</span>
       </div>
     `;
-    card.addEventListener('click', () => startNewGame(cls.id));
+    card.addEventListener('click', () => {
+      selectedId = cls.id;
+      localStorage.setItem(SELECTED_CLASS_KEY, selectedId);
+      updateSelectionUI();
+    });
     grid.appendChild(card);
   });
+
+  confirmBtn.onclick = () => {
+    if (selectedId) startNewGame(selectedId);
+  };
+
+  updateSelectionUI();
 }
 
 function checkSavedGame() {
