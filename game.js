@@ -10,6 +10,15 @@ const MUSIC_MUTED_KEY = 'chronicle_music_muted';
 const SFX_MUTED_KEY = 'chronicle_sfx_muted';
 const DIFFICULTY_KEY = 'chronicle_difficulty';
 const LANGUAGE_KEY = 'chronicle_language';
+const BADGES_KEY = 'chronicle_badges';
+const SCOREBOARD_KEY = 'chronicle_scoreboard';
+
+const BADGES_CATALOG = [
+  { id: 'key_seeker', name: '🔑 Key Seeker', rewardScore: 50, rewardGold: 20 },
+  { id: 'puzzle_master', name: '🧩 Puzzle Master', rewardScore: 75, rewardGold: 25 },
+  { id: 'dragon_slayer', name: '🐉 Dragon Slayer', rewardScore: 150, rewardGold: 50 },
+  { id: 'legend', name: '👑 Legend of Aethelgard', rewardScore: 200, rewardGold: 100 }
+];
 
 const TRANSLATIONS = {
   en: {
@@ -936,6 +945,8 @@ function handleVictory() {
 }
 
 function showVictoryScreen() {
+  awardBadge('legend');
+  recordScore();
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   document.getElementById('victory-screen').classList.add('active');
   document.getElementById('vic-name').textContent = state.hero.name;
@@ -1103,6 +1114,12 @@ function bindUIEvents() {
   // Puzzles Modal
   document.getElementById('btn-puzzles').addEventListener('click', openPuzzleMenu);
 
+  // Scoreboard & Badges Modal
+  document.getElementById('btn-scoreboard').addEventListener('click', openScoreboardModal);
+  document.getElementById('btn-close-scoreboard').addEventListener('click', () => {
+    document.getElementById('scoreboard-modal').classList.add('hidden');
+  });
+
   // Menu Modal
   document.getElementById('btn-menu').addEventListener('click', () => {
     const modal = document.getElementById('game-modal');
@@ -1259,7 +1276,65 @@ function activateSpecialPower() {
   setTimeout(() => overlay.classList.add('hidden'), 900);
 }
 
-/* ================= ANCIENT PUZZLES ================= */
+/* ================= BADGES & SCOREBOARD ================= */
+function awardBadge(badgeId) {
+  const earned = JSON.parse(localStorage.getItem(BADGES_KEY) || '[]');
+  if (earned.includes(badgeId)) return;
+  const badge = BADGES_CATALOG.find((b) => b.id === badgeId);
+  if (!badge) return;
+
+  earned.push(badgeId);
+  localStorage.setItem(BADGES_KEY, JSON.stringify(earned));
+  if (state) {
+    state.score = (state.score || 0) + badge.rewardScore;
+    state.gold += badge.rewardGold;
+    addChronicle(`Achievement Unlocked: ${badge.name} (+${badge.rewardScore} Score, +${badge.rewardGold} Coins)!`);
+    renderAll();
+    saveGame();
+  }
+  SoundManager.playReward();
+}
+
+function recordScore() {
+  if (!state) return;
+  const board = JSON.parse(localStorage.getItem(SCOREBOARD_KEY) || '[]');
+  board.push({
+    name: state.hero.name,
+    score: state.score || 0,
+    level: state.level
+  });
+  board.sort((a, b) => b.score - a.score);
+  localStorage.setItem(SCOREBOARD_KEY, JSON.stringify(board.slice(0, 5)));
+}
+
+function openScoreboardModal() {
+  const earned = JSON.parse(localStorage.getItem(BADGES_KEY) || '[]');
+  const badgesEl = document.getElementById('badges-section');
+  badgesEl.innerHTML = '';
+  BADGES_CATALOG.forEach((b) => {
+    const has = earned.includes(b.id);
+    const div = document.createElement('div');
+    div.className = `badge-pill ${has ? '' : 'locked'}`;
+    div.textContent = b.name;
+    badgesEl.appendChild(div);
+  });
+
+  const board = JSON.parse(localStorage.getItem(SCOREBOARD_KEY) || '[]');
+  const listEl = document.getElementById('scoreboard-list');
+  listEl.innerHTML = '';
+  if (board.length === 0) {
+    listEl.innerHTML = '<li class="score-row" style="color:var(--text-muted)">Complete a chronicle to record your score!</li>';
+  } else {
+    board.forEach((entry, idx) => {
+      const li = document.createElement('li');
+      li.className = 'score-row';
+      li.innerHTML = `<span>#${idx + 1} ${entry.name} (Lv. ${entry.level})</span><strong>${entry.score} pts</strong>`;
+      listEl.appendChild(li);
+    });
+  }
+
+  document.getElementById('scoreboard-modal').classList.remove('hidden');
+}
 function openPuzzleMenu() {
   const modal = document.getElementById('puzzle-modal');
   document.getElementById('puzzle-title').textContent = 'Ancient Puzzles';

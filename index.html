@@ -198,6 +198,7 @@
         </div>
         <button id="btn-special-power" class="btn btn-gold btn-power" title="Activate Character Special Power">⚡ Power</button>
         <button id="btn-puzzles" class="icon-btn" title="Ancient Puzzles" aria-label="Ancient Puzzles">🧩</button>
+        <button id="btn-scoreboard" class="icon-btn" title="Badges &amp; Scoreboard" aria-label="Badges and Scoreboard">🏆</button>
         <button id="btn-menu" class="icon-btn" title="Game Menu" aria-label="Game Menu">⚙️</button>
       </div>
     </header>
@@ -388,6 +389,19 @@
       <p id="puzzle-desc" class="modal-desc">Choose a trial to earn Gold, XP, and magical rewards.</p>
       <div id="puzzle-body" class="puzzle-body"></div>
       <div id="puzzle-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Scoreboard & Badges Modal -->
+  <div id="scoreboard-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card puzzle-card">
+      <h2 class="modal-title">🏆 Badges &amp; Scoreboard</h2>
+      <div id="badges-section" class="badges-section"></div>
+      <h4 class="sub-heading" style="margin-top:1rem;">Top Adventurers</h4>
+      <ul id="scoreboard-list" class="scoreboard-list"></ul>
+      <div class="modal-actions" style="margin-top:1.25rem;">
+        <button id="btn-close-scoreboard" class="btn btn-gold">Close</button>
+      </div>
     </div>
   </div>
 
