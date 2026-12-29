@@ -804,7 +804,11 @@ function addChronicle(text) {
 function startCombat(enemyKey, winNext) {
   const template = ENEMIES[enemyKey];
   const diff = localStorage.getItem(DIFFICULTY_KEY) || 'normal';
-  const mult = diff === 'easy' ? 0.75 : diff === 'hard' ? 1.35 : 1;
+  const diffMult = diff === 'easy' ? 0.75 : diff === 'hard' ? 1.35 : 1;
+  const lvlObj = WORLD_LEVELS.find((l) => l.nodeId === (state && state.nodeId));
+  const currentLvl = lvlObj ? lvlObj.level : 1;
+  const levelMult = 1 + (currentLvl - 1) * 0.08;
+  const mult = diffMult * levelMult;
   const scaledHp = Math.round(template.hp * mult);
   const scaledAtk = Math.round(template.atk * mult);
   combatState = {
