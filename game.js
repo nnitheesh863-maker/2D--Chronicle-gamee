@@ -1,0 +1,741 @@
+/* =========================================================
+   CHRONICLE — Fantasy Adventure Game
+   ========================================================= */
+
+const SAVE_KEY = 'chronicle_save_v1';
+
+const CLASSES = {
+  vanguard: {
+    id: 'vanguard',
+    name: 'Vanguard',
+    icon: '⚔️',
+    desc: 'Sworn shield-bearer of the fallen citadel. High vitality and crushing melee strikes.',
+    hp: 120,
+    mp: 35,
+    atk: 14,
+    def: 8,
+    arcana: 4,
+    stealth: 5,
+    skill: { name: 'Sunfire Cleave', cost: 12, mult: 1.75, desc: 'A blazing strike that pierces armor.' },
+    weapon: { name: 'Iron Broadsword', atk: 4 },
+    armor: { name: 'Citadel Mail', def: 3 }
+  },
+  arcanist: {
+    id: 'arcanist',
+    name: 'Arcanist',
+    icon: '🔮',
+    desc: 'Scholar of the Astral Veil. Commands devastating eldritch fire and ancient lore.',
+    hp: 85,
+    mp: 75,
+    atk: 9,
+    def: 4,
+    arcana: 14,
+    stealth: 6,
+    skill: { name: 'Astral Lance', cost: 15, mult: 2.2, useArcana: true, desc: 'Hurls condensed starlight.' },
+    weapon: { name: 'Runed Oak Staff', atk: 3, arcana: 3 },
+    armor: { name: 'Starweaver Robes', def: 2 }
+  },
+  shadowblade: {
+    id: 'shadowblade',
+    name: 'Shadowblade',
+    icon: '🗡️',
+    desc: 'Phantom of the Ashen alleys. Strikes swiftly from the dark with lethal precision.',
+    hp: 95,
+    mp: 50,
+    atk: 13,
+    def: 5,
+    arcana: 7,
+    stealth: 14,
+    skill: { name: 'Phantom Edge', cost: 10, mult: 1.85, desc: 'A swift, critical-seeking strike.' },
+    weapon: { name: 'Obsidian Dagger', atk: 5 },
+    armor: { name: 'Nightshade Cloak', def: 2 }
+  }
+};
+
+const ENEMIES = {
+  gloomwolf: {
+    name: 'Gloomfang Wolf',
+    type: 'Beast • Lv. 1',
+    sprite: '🐺',
+    hp: 48,
+    atk: 10,
+    xp: 45,
+    gold: 18,
+    loot: { name: 'Crimson Potion', type: 'potion', heal: 35 }
+  },
+  blightknight: {
+    name: 'Blighted Knight',
+    type: 'Undead • Lv. 2',
+    sprite: '💀',
+    hp: 75,
+    atk: 14,
+    xp: 75,
+    gold: 35,
+    loot: { name: 'Knight’s Halberd', type: 'weapon', atk: 8 }
+  },
+  cinderwraith: {
+    name: 'Cinder Wraith',
+    type: 'Specter • Lv. 3',
+    sprite: '👻',
+    hp: 88,
+    atk: 16,
+    xp: 95,
+    gold: 45,
+    loot: { name: 'Aetherial Ward', type: 'armor', def: 6 }
+  },
+  malakor: {
+    name: 'Malakor, The Ash-Born',
+    type: 'Dragonkin Lord • Boss',
+    sprite: '🐉',
+    hp: 145,
+    atk: 20,
+    xp: 250,
+    gold: 150,
+    isBoss: true
+  }
+};
+
+const STORY_NODES = {
+  start: {
+    chapter: 'Chapter I',
+    title: 'The Ashen Gate',
+    text: [
+      'Ash drifts like grey snow across the broken cobblestones of Oakhaven. Before you stands the Ashen Gate—the last threshold between the mortal realm and the cursed Whispering Woods.',
+      'A wounded sentinel leans against the archway, clutching a tarnished silver sigil. "You carry the look of one who still remembers the old vows," he rasps. "Beyond this gate, the Blight spreads. Will you take the road through the woods, or descend into the Sunken Sanctum?"'
+    ],
+    choices: [
+      { text: 'Accept the sentinel’s sigil and enter the Whispering Woods', tag: 'Main Path', next: 'woods_entry', effect: (s) => { s.gold += 15; addChronicle('Received 15 Gold and the Sentinel’s blessing at the Ashen Gate.'); } },
+      { text: 'Inspect the ruined watchtower for supplies first', tag: 'Stealth Check', req: { stat: 'stealth', val: 8 }, next: 'watchtower_loot', failNext: 'woods_ambush' },
+      { text: 'Channel your inner sense to read the gate’s runes', tag: 'Arcana Check', req: { stat: 'arcana', val: 8 }, next: 'gate_runes', failNext: 'woods_entry' }
+    ]
+  },
+  watchtower_loot: {
+    chapter: 'Chapter I',
+    title: 'The Ruined Watchtower',
+    text: [
+      'Moving silently past loose rubble, you slip into the collapsed watchtower. Beneath a fallen banner, you uncover a stash left behind by the King’s scouts: a Crimson Potion and a pouch of gold.'
+    ],
+    choices: [
+      { text: 'Pocket the supplies and head into the Whispering Woods', next: 'woods_entry', effect: (s) => { s.gold += 25; addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 }); addChronicle('Looted a Crimson Potion and 25 Gold from the watchtower.'); } }
+    ]
+  },
+  gate_runes: {
+    chapter: 'Chapter I',
+    title: 'Echoes of the Old Vow',
+    text: [
+      'Your fingertips trace the glowing sigils. Warmth surges through your veins, restoring your spirit and revealing a hidden ward.',
+      'You step through the gate with renewed vigor.'
+    ],
+    choices: [
+      { text: 'Continue into the Whispering Woods', next: 'woods_entry', effect: (s) => { s.hero.mp = s.hero.maxMp; s.hero.atk += 2; addChronicle('Unlocked the Ashen Gate runes (+2 ATK, MP restored).'); } }
+    ]
+  },
+  woods_ambush: {
+    chapter: 'Chapter I',
+    title: 'Ambush in the Brush',
+    text: [
+      'A loose stone clatters beneath your boot! From the twisted roots, a pair of ember-red eyes locks onto you. A Gloomfang Wolf lunges from the mist!'
+    ],
+    combat: 'gloomwolf',
+    winNext: 'woods_shrine'
+  },
+  woods_entry: {
+    chapter: 'Chapter II',
+    title: 'The Whispering Woods',
+    text: [
+      'Ancient pines loom overhead, their needles humming with a faint, unnatural static. Halfway down the trail, a pack-beast—a Gloomfang Wolf—steps onto the path, baring fangs slick with dark ichor.'
+    ],
+    choices: [
+      { text: 'Draw your weapon and face the beast', tag: 'Combat', combat: 'gloomwolf', winNext: 'woods_shrine' },
+      { text: 'Toss a handful of gold-wrapped rations to distract it', tag: 'Costs 15 Gold', reqGold: 15, next: 'woods_shrine', effect: (s) => { s.gold -= 15; addChronicle('Distracted the Gloomfang Wolf and slipped past.'); } }
+    ]
+  },
+  woods_shrine: {
+    chapter: 'Chapter II',
+    title: 'Shrine of the Pale Moon',
+    text: [
+      'Beyond the thicket lies a mossy clearing bathed in silver light. A hooded merchant warms her hands beside a cracked moon-shrine, her pack jingling with vials and steel.',
+      '"Rare to see a living soul out here," she says. "Care to trade, or rest by the shrine?"'
+    ],
+    choices: [
+      { text: 'Buy a Crimson Potion (20 Gold)', tag: '20 Gold', reqGold: 20, next: 'woods_shrine', effect: (s) => { s.gold -= 20; addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 }); addChronicle('Purchased a Crimson Potion from the wandering merchant.'); } },
+      { text: 'Buy a Runed Steel Blade (+7 ATK, 45 Gold)', tag: '45 Gold', reqGold: 45, next: 'woods_shrine', effect: (s) => { s.gold -= 45; equipItem({ name: 'Runed Steel Blade', type: 'weapon', atk: 7 }); addChronicle('Purchased and equipped Runed Steel Blade.'); } },
+      { text: 'Rest at the Moon Shrine (Restore HP & MP)', tag: 'Rest', next: 'sanctum_gate', effect: (s) => { s.hero.hp = s.hero.maxHp; s.hero.mp = s.hero.maxMp; addChronicle('Rested at the Shrine of the Pale Moon.'); } },
+      { text: 'Press onward toward the Sunken Sanctum', next: 'sanctum_gate' }
+    ]
+  },
+  sanctum_gate: {
+    chapter: 'Chapter III',
+    title: 'The Sunken Sanctum',
+    text: [
+      'Stone steps descend into a flooded cathedral of obsidian. Torchlight flickers against submerged statues. Guarding the central bridge stands a towering Blighted Knight, its rusted greatsword humming with dark resonance.'
+    ],
+    choices: [
+      { text: 'Challenge the Blighted Knight', tag: 'Combat', combat: 'blightknight', winNext: 'spire_ascent' }
+    ]
+  },
+  spire_ascent: {
+    chapter: 'Chapter III',
+    title: 'The Obsidian Spire',
+    text: [
+      'With the knight defeated, you ascend the spiral stair of the Obsidian Spire. Cold wind howls through shattered stained glass. A Cinder Wraith materializes from the braziers, blocking the summit!'
+    ],
+    choices: [
+      { text: 'Banish the Cinder Wraith', tag: 'Combat', combat: 'cinderwraith', winNext: 'boss_threshold' }
+    ]
+  },
+  boss_threshold: {
+    chapter: 'Chapter IV',
+    title: 'Crown of Ashes',
+    text: [
+      'You stand before the summit altar. The sky above churns with embers. Seated upon a throne of fused blades is Malakor, The Ash-Born—the dragonkin warlord who shattered Oakhaven.',
+      'He rises, wings unfurling like burning banners. "So, a mortal dares climb the Spire. Let us see if your chronicle ends in ash!"'
+    ],
+    choices: [
+      { text: 'Face Malakor, The Ash-Born', tag: 'Final Boss', combat: 'malakor', winNext: 'victory' }
+    ]
+  },
+  victory: {
+    chapter: 'Epilogue',
+    title: 'Dawn Over Oakhaven',
+    text: [
+      'With a final, echoing strike, Malakor’s Crown of Ashes shatters into harmless light. The storm above the Obsidian Spire parts, revealing the first true sunrise Oakhaven has seen in a decade.',
+      'Your name will be sung in the halls of the restored citadel—a legend forged in steel, wit, and courage.'
+    ],
+    choices: [
+      { text: 'Begin a New Chronicle', next: 'restart' }
+    ]
+  }
+};
+
+/* ================= GAME STATE ================= */
+let state = null;
+let combatState = null;
+
+function createInitialState(classId) {
+  const cls = CLASSES[classId];
+  return {
+    classId,
+    nodeId: 'start',
+    gold: 25,
+    xp: 0,
+    xpNext: 100,
+    level: 1,
+    hero: {
+      name: cls.name,
+      icon: cls.icon,
+      hp: cls.hp,
+      maxHp: cls.hp,
+      mp: cls.mp,
+      maxMp: cls.mp,
+      atk: cls.atk,
+      def: cls.def,
+      arcana: cls.arcana,
+      stealth: cls.stealth,
+      skill: cls.skill
+    },
+    equipment: {
+      weapon: { ...cls.weapon },
+      armor: { ...cls.armor }
+    },
+    inventory: [
+      { name: 'Crimson Potion', type: 'potion', heal: 35 },
+      { name: 'Crimson Potion', type: 'potion', heal: 35 }
+    ],
+    chronicle: ['Embarked on a new Chronicle as a ' + cls.name + '.']
+  };
+}
+
+/* ================= INITIALIZATION ================= */
+document.addEventListener('DOMContentLoaded', () => {
+  initEmbers();
+  renderClassSelection();
+  checkSavedGame();
+  bindUIEvents();
+});
+
+function renderClassSelection() {
+  const grid = document.getElementById('class-grid');
+  grid.innerHTML = '';
+  Object.values(CLASSES).forEach((cls) => {
+    const card = document.createElement('button');
+    card.className = 'class-card';
+    card.innerHTML = `
+      <div class="class-icon">${cls.icon}</div>
+      <div class="class-name">${cls.name}</div>
+      <p class="class-desc">${cls.desc}</p>
+      <div class="class-stats">
+        <span class="stat-tag">HP ${cls.hp}</span>
+        <span class="stat-tag">MP ${cls.mp}</span>
+        <span class="stat-tag">ATK ${cls.atk}</span>
+        <span class="stat-tag">DEF ${cls.def}</span>
+      </div>
+    `;
+    card.addEventListener('click', () => startNewGame(cls.id));
+    grid.appendChild(card);
+  });
+}
+
+function checkSavedGame() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    const banner = document.getElementById('continue-banner');
+    const summary = document.getElementById('continue-summary');
+    const node = STORY_NODES[saved.nodeId] || STORY_NODES.start;
+    summary.textContent = `${saved.hero.name} (Lv. ${saved.level}) — ${node.title}`;
+    banner.classList.remove('hidden');
+    document.getElementById('btn-continue').onclick = () => {
+      state = saved;
+      enterGameScreen();
+    };
+  } catch {
+    localStorage.removeItem(SAVE_KEY);
+  }
+}
+
+function startNewGame(classId) {
+  state = createInitialState(classId);
+  saveGame();
+  enterGameScreen();
+}
+
+function saveGame() {
+  if (state) {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  }
+}
+
+function enterGameScreen() {
+  document.getElementById('title-screen').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+  renderAll();
+  renderNode(state.nodeId);
+}
+
+/* ================= RENDERING ================= */
+function getTotalAtk() {
+  return state.hero.atk + (state.equipment.weapon?.atk || 0);
+}
+
+function getTotalDef() {
+  return state.hero.def + (state.equipment.armor?.def || 0);
+}
+
+function renderAll() {
+  const h = state.hero;
+  document.getElementById('hud-avatar').textContent = h.icon;
+  document.getElementById('hud-name').textContent = h.name;
+  document.getElementById('hud-level').textContent = `Lv. ${state.level}`;
+  document.getElementById('hud-hp-text').textContent = `${h.hp} / ${h.maxHp}`;
+  document.getElementById('hud-hp-bar').style.width = `${Math.max(0, (h.hp / h.maxHp) * 100)}%`;
+  document.getElementById('hud-mp-text').textContent = `${h.mp} / ${h.maxMp}`;
+  document.getElementById('hud-mp-bar').style.width = `${Math.max(0, (h.mp / h.maxMp) * 100)}%`;
+  document.getElementById('hud-gold').textContent = state.gold;
+  document.getElementById('hud-xp').textContent = `${state.xp}/${state.xpNext}`;
+
+  // Equipment
+  document.getElementById('equip-weapon').textContent = `${state.equipment.weapon.name} (+${state.equipment.weapon.atk} ATK)`;
+  document.getElementById('equip-armor').textContent = `${state.equipment.armor.name} (+${state.equipment.armor.def} DEF)`;
+
+  // Inventory
+  const invList = document.getElementById('inventory-list');
+  invList.innerHTML = '';
+  if (state.inventory.length === 0) {
+    invList.innerHTML = '<li class="inv-item" style="color:var(--text-muted)">Your satchel is empty.</li>';
+  } else {
+    state.inventory.forEach((item, idx) => {
+      const li = document.createElement('li');
+      li.className = 'inv-item';
+      const detail = item.type === 'potion' ? `+${item.heal} HP` : item.type === 'weapon' ? `+${item.atk} ATK` : `+${item.def} DEF`;
+      li.innerHTML = `<span>${item.name} <small style="color:var(--text-muted)">(${detail})</small></span>`;
+      const btn = document.createElement('button');
+      btn.className = 'inv-use-btn';
+      btn.textContent = item.type === 'potion' ? 'Use' : 'Equip';
+      btn.onclick = () => useInventoryItem(idx);
+      li.appendChild(btn);
+      invList.appendChild(li);
+    });
+  }
+
+  // Stats
+  const statsGrid = document.getElementById('stats-grid');
+  statsGrid.innerHTML = `
+    <div class="stat-box"><div class="stat-box-val">${getTotalAtk()}</div><div class="stat-box-lbl">Attack</div></div>
+    <div class="stat-box"><div class="stat-box-val">${getTotalDef()}</div><div class="stat-box-lbl">Defense</div></div>
+    <div class="stat-box"><div class="stat-box-val">${h.arcana}</div><div class="stat-box-lbl">Arcana</div></div>
+    <div class="stat-box"><div class="stat-box-val">${h.stealth}</div><div class="stat-box-lbl">Stealth</div></div>
+  `;
+
+  // Chronicle
+  const chronList = document.getElementById('chronicle-list');
+  chronList.innerHTML = '';
+  [...state.chronicle].reverse().forEach((entry) => {
+    const li = document.createElement('li');
+    li.className = 'chronicle-entry';
+    li.textContent = entry;
+    chronList.appendChild(li);
+  });
+}
+
+function renderNode(nodeId) {
+  if (nodeId === 'restart') {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+    return;
+  }
+
+  state.nodeId = nodeId;
+  const node = STORY_NODES[nodeId];
+  document.getElementById('hud-location').textContent = node.title;
+  document.getElementById('scene-chapter').textContent = node.chapter;
+  document.getElementById('scene-title').textContent = node.title;
+
+  if (node.combat) {
+    startCombat(node.combat, node.winNext);
+    return;
+  }
+
+  document.getElementById('combat-view').classList.add('hidden');
+  document.getElementById('narrative-view').classList.remove('hidden');
+
+  const storyEl = document.getElementById('story-text');
+  storyEl.innerHTML = node.text.map((p) => `<p>${p}</p>`).join('');
+
+  const choicesEl = document.getElementById('choices-container');
+  choicesEl.innerHTML = '';
+
+  node.choices.forEach((choice) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+
+    let disabled = false;
+    if (choice.reqGold && state.gold < choice.reqGold) {
+      disabled = true;
+    }
+
+    btn.disabled = disabled;
+    btn.innerHTML = `<span>${choice.text}</span>${choice.tag ? `<span class="choice-tag">${choice.tag}</span>` : ''}`;
+    btn.onclick = () => {
+      if (choice.effect) choice.effect(state);
+      if (choice.combat) {
+        startCombat(choice.combat, choice.winNext);
+      } else if (choice.req) {
+        const passed = state.hero[choice.req.stat] >= choice.req.val;
+        renderNode(passed ? choice.next : choice.failNext);
+      } else {
+        renderNode(choice.next);
+      }
+      renderAll();
+      saveGame();
+    };
+    choicesEl.appendChild(btn);
+  });
+}
+
+/* ================= INVENTORY & ITEMS ================= */
+function addItem(item) {
+  state.inventory.push(item);
+}
+
+function equipItem(item) {
+  if (item.type === 'weapon') state.equipment.weapon = item;
+  if (item.type === 'armor') state.equipment.armor = item;
+}
+
+function useInventoryItem(idx) {
+  const item = state.inventory[idx];
+  if (!item) return;
+
+  if (item.type === 'potion') {
+    if (state.hero.hp >= state.hero.maxHp) return;
+    state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + item.heal);
+    state.inventory.splice(idx, 1);
+    addChronicle(`Drank ${item.name} (+${item.heal} HP).`);
+  } else if (item.type === 'weapon') {
+    const old = state.equipment.weapon;
+    state.equipment.weapon = item;
+    state.inventory.splice(idx, 1, old);
+  } else if (item.type === 'armor') {
+    const old = state.equipment.armor;
+    state.equipment.armor = item;
+    state.inventory.splice(idx, 1, old);
+  }
+  renderAll();
+  saveGame();
+}
+
+function addChronicle(text) {
+  state.chronicle.push(text);
+}
+
+/* ================= COMBAT ENGINE ================= */
+function startCombat(enemyKey, winNext) {
+  const template = ENEMIES[enemyKey];
+  combatState = {
+    enemy: { ...template, maxHp: template.hp },
+    winNext,
+    guarding: false,
+    busy: false
+  };
+
+  document.getElementById('narrative-view').classList.add('hidden');
+  document.getElementById('combat-view').classList.remove('hidden');
+  document.getElementById('combat-log').innerHTML = '';
+
+  logCombat(`A ${template.name} blocks your path!`, 'system');
+  updateCombatUI();
+}
+
+function updateCombatUI() {
+  const e = combatState.enemy;
+  document.getElementById('enemy-sprite').textContent = e.sprite;
+  document.getElementById('enemy-name').textContent = e.name;
+  document.getElementById('enemy-type').textContent = e.type;
+  document.getElementById('enemy-hp-text').textContent = `${Math.max(0, e.hp)} / ${e.maxHp}`;
+  document.getElementById('enemy-hp-bar').style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+
+  const skill = state.hero.skill;
+  document.getElementById('skill-name').textContent = skill.name;
+  document.getElementById('skill-cost').textContent = `${skill.cost} MP`;
+  document.getElementById('btn-combat-skill').disabled = state.hero.mp < skill.cost || combatState.busy;
+
+  const potions = state.inventory.filter((i) => i.type === 'potion').length;
+  document.getElementById('potion-count').textContent = `x${potions}`;
+  document.getElementById('btn-combat-potion').disabled = potions === 0 || combatState.busy;
+}
+
+function logCombat(msg, cls = '') {
+  const log = document.getElementById('combat-log');
+  const div = document.createElement('div');
+  div.className = `log-entry ${cls}`;
+  div.textContent = msg;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function handleCombatAction(action) {
+  if (!combatState || combatState.busy) return;
+  combatState.busy = true;
+  combatState.guarding = false;
+
+  const e = combatState.enemy;
+  if (action === 'attack') {
+    const dmg = Math.max(4, getTotalAtk() + Math.floor(Math.random() * 5) - 2);
+    e.hp -= dmg;
+    logCombat(`You strike ${e.name} for ${dmg} damage!`, 'player');
+    shakeElement('enemy-card');
+  } else if (action === 'skill') {
+    const sk = state.hero.skill;
+    state.hero.mp -= sk.cost;
+    const base = sk.useArcana ? state.hero.arcana + 4 : getTotalAtk();
+    const dmg = Math.round(base * sk.mult);
+    e.hp -= dmg;
+    logCombat(`You cast ${sk.name}, dealing ${dmg} damage!`, 'player');
+    shakeElement('enemy-card');
+  } else if (action === 'guard') {
+    combatState.guarding = true;
+    state.hero.mp = Math.min(state.hero.maxMp, state.hero.mp + 8);
+    logCombat('You raise your guard (+8 MP, -50% incoming damage).', 'player');
+  } else if (action === 'potion') {
+    const idx = state.inventory.findIndex((i) => i.type === 'potion');
+    if (idx !== -1) {
+      const pot = state.inventory[idx];
+      state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + pot.heal);
+      state.inventory.splice(idx, 1);
+      logCombat(`You drink ${pot.name} and recover ${pot.heal} HP.`, 'system');
+    }
+  }
+
+  renderAll();
+  updateCombatUI();
+
+  if (e.hp <= 0) {
+    setTimeout(handleVictory, 600);
+    return;
+  }
+
+  setTimeout(enemyTurn, 650);
+}
+
+function enemyTurn() {
+  const e = combatState.enemy;
+  let rawDmg = e.atk + Math.floor(Math.random() * 4) - 1;
+  let dmg = Math.max(2, rawDmg - Math.floor(getTotalDef() * 0.6));
+  if (combatState.guarding) dmg = Math.max(1, Math.floor(dmg * 0.5));
+
+  state.hero.hp = Math.max(0, state.hero.hp - dmg);
+  logCombat(`${e.name} attacks you for ${dmg} damage!`, 'enemy');
+
+  renderAll();
+
+  if (state.hero.hp <= 0) {
+    showGameOver();
+    return;
+  }
+
+  combatState.busy = false;
+  updateCombatUI();
+}
+
+function handleVictory() {
+  const e = combatState.enemy;
+  state.gold += e.gold;
+  state.xp += e.xp;
+  addChronicle(`Defeated ${e.name} (+${e.xp} XP, +${e.gold} Gold).`);
+
+  if (e.loot) {
+    addItem(e.loot);
+    addChronicle(`Found ${e.loot.name}!`);
+  }
+
+  if (state.xp >= state.xpNext) {
+    state.xp -= state.xpNext;
+    state.level += 1;
+    state.xpNext = Math.round(state.xpNext * 1.4);
+    state.hero.maxHp += 15;
+    state.hero.hp = state.hero.maxHp;
+    state.hero.maxMp += 8;
+    state.hero.mp = state.hero.maxMp;
+    state.hero.atk += 3;
+    state.hero.def += 2;
+    addChronicle(`Reached Level ${state.level}! Stats increased.`);
+  }
+
+  const nextNode = combatState.winNext;
+  combatState = null;
+  renderAll();
+  saveGame();
+  renderNode(nextNode);
+}
+
+function showGameOver() {
+  const modal = document.getElementById('game-modal');
+  document.getElementById('modal-title').textContent = 'Fallen in Battle';
+  document.getElementById('modal-desc').textContent = 'Your chronicle ends here—but the tale may yet be rewritten.';
+  const actions = document.getElementById('modal-actions');
+  actions.innerHTML = '';
+
+  const btnRestart = document.createElement('button');
+  btnRestart.className = 'btn btn-gold';
+  btnRestart.textContent = 'Begin Anew';
+  btnRestart.onclick = () => {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  };
+  actions.appendChild(btnRestart);
+  modal.classList.remove('hidden');
+}
+
+function shakeElement(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+}
+
+/* ================= UI EVENTS ================= */
+function bindUIEvents() {
+  // Combat buttons
+  document.querySelectorAll('.action-btn').forEach((btn) => {
+    btn.addEventListener('click', () => handleCombatAction(btn.dataset.action));
+  });
+
+  // Desktop Sidebar Tabs
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  // Mobile Bottom Nav
+  document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mobile-nav-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.mobileTarget;
+      const stage = document.getElementById('panel-adventure');
+      const sidebar = document.getElementById('panel-sidebar');
+
+      if (target === 'adventure') {
+        stage.classList.add('active-mobile-panel');
+        sidebar.classList.remove('active-mobile-panel');
+      } else {
+        stage.classList.remove('active-mobile-panel');
+        sidebar.classList.add('active-mobile-panel');
+        document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
+        document.getElementById(`tab-${target}`).classList.add('active');
+      }
+    });
+  });
+
+  // Menu Modal
+  document.getElementById('btn-menu').addEventListener('click', () => {
+    const modal = document.getElementById('game-modal');
+    document.getElementById('modal-title').textContent = 'Chronicle Paused';
+    document.getElementById('modal-desc').textContent = 'Your progress is automatically inscribed.';
+    const actions = document.getElementById('modal-actions');
+    actions.innerHTML = '';
+
+    const resume = document.createElement('button');
+    resume.className = 'btn btn-gold';
+    resume.textContent = 'Resume Journey';
+    resume.onclick = () => modal.classList.add('hidden');
+
+    const newGame = document.createElement('button');
+    newGame.className = 'btn btn-outline';
+    newGame.textContent = 'Return to Title Screen';
+    newGame.onclick = () => location.reload();
+
+    actions.append(resume, newGame);
+    modal.classList.remove('hidden');
+  });
+}
+
+/* ================= EMBER PARTICLES ================= */
+function initEmbers() {
+  const canvas = document.getElementById('ember-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h;
+  const embers = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 36; i++) {
+    embers.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 2 + 0.8,
+      vy: -(Math.random() * 0.45 + 0.15),
+      vx: (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.6 + 0.2
+    });
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, w, h);
+    embers.forEach((e) => {
+      e.y += e.vy;
+      e.x += e.vx;
+      if (e.y < -10) {
+        e.y = h + 10;
+        e.x = Math.random() * w;
+      }
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(246, 200, 100, ${e.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+}

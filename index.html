@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHRONICLE — Fantasy Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Atmospheric Ember Canvas -->
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+
+  <!-- Title / Class Selection Screen -->
+  <div id="title-screen" class="screen active">
+    <div class="title-container">
+      <div class="crest-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 4L38 18L54 20L42 30L46 46L32 38L18 46L22 30L10 20L26 18L32 4Z" stroke="url(#goldGrad)" stroke-width="2" fill="rgba(212,175,55,0.12)"/>
+          <circle cx="32" cy="28" r="6" stroke="url(#goldGrad)" stroke-width="1.5"/>
+          <defs>
+            <linearGradient id="goldGrad" x1="10" y1="4" x2="54" y2="46" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#F6E27A"/>
+              <stop offset="0.5" stop-color="#D4AF37"/>
+              <stop offset="1" stop-color="#9A7B2C"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="game-title">CHRONICLE</h1>
+      <p class="game-subtitle">A Tale of Ash, Steel &amp; Forgotten Magic</p>
+
+      <div id="continue-banner" class="continue-banner hidden">
+        <div class="continue-info">
+          <span class="continue-label">Saved Journey Found</span>
+          <span id="continue-summary" class="continue-summary"></span>
+        </div>
+        <button id="btn-continue" class="btn btn-gold">Continue Chronicle</button>
+      </div>
+
+      <div class="class-select-section">
+        <h2 class="section-heading">Choose Your Calling</h2>
+        <div class="class-grid" id="class-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Game Screen -->
+  <div id="game-screen" class="screen">
+    <!-- Top HUD -->
+    <header class="hud-header">
+      <div class="hud-hero">
+        <div class="hero-avatar" id="hud-avatar">⚔️</div>
+        <div class="hero-identity">
+          <div class="hero-name-row">
+            <span id="hud-name" class="hero-name">Vanguard</span>
+            <span id="hud-level" class="level-badge">Lv. 1</span>
+          </div>
+          <div class="hero-location" id="hud-location">The Ashen Gate</div>
+        </div>
+      </div>
+
+      <div class="hud-bars">
+        <div class="stat-bar-group">
+          <div class="stat-bar-label">
+            <span>HP</span>
+            <span id="hud-hp-text">100 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div id="hud-hp-bar" class="bar-fill hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="stat-bar-group">
+          <div class="stat-bar-label">
+            <span>MP</span>
+            <span id="hud-mp-text">40 / 40</span>
+          </div>
+          <div class="bar-track">
+            <div id="hud-mp-bar" class="bar-fill mp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-resources">
+        <div class="resource-pill" title="Gold">
+          <span class="res-icon">🪙</span>
+          <span id="hud-gold">25</span>
+        </div>
+        <div class="resource-pill" title="Experience">
+          <span class="res-icon">✨</span>
+          <span id="hud-xp">0/100</span>
+        </div>
+        <button id="btn-menu" class="icon-btn" title="Game Menu" aria-label="Game Menu">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="game-layout">
+      <!-- Left / Center: Story & Combat Stage -->
+      <section id="panel-adventure" class="stage-panel active-mobile-panel">
+        <div class="scene-banner" id="scene-banner">
+          <div class="scene-overlay"></div>
+          <div class="scene-chapter" id="scene-chapter">Chapter I</div>
+          <h2 class="scene-title" id="scene-title">The Ashen Gate</h2>
+        </div>
+
+        <!-- Narrative View -->
+        <div id="narrative-view" class="narrative-view">
+          <div id="story-text" class="story-text"></div>
+          <div id="choices-container" class="choices-container"></div>
+        </div>
+
+        <!-- Combat View -->
+        <div id="combat-view" class="combat-view hidden">
+          <div class="enemy-card" id="enemy-card">
+            <div class="enemy-header">
+              <div class="enemy-sprite" id="enemy-sprite">🐺</div>
+              <div class="enemy-info">
+                <h3 id="enemy-name" class="enemy-name">Gloomfang Wolf</h3>
+                <span id="enemy-type" class="enemy-type">Beast • Lv. 1</span>
+              </div>
+              <div class="enemy-intent" id="enemy-intent" title="Next Intent">⚔️ Attacking</div>
+            </div>
+            <div class="stat-bar-group">
+              <div class="stat-bar-label">
+                <span>Enemy HP</span>
+                <span id="enemy-hp-text">45 / 45</span>
+              </div>
+              <div class="bar-track">
+                <div id="enemy-hp-bar" class="bar-fill enemy-fill" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="combat-log" class="combat-log"></div>
+
+          <div class="combat-actions" id="combat-actions">
+            <button class="action-btn attack-btn" data-action="attack">
+              <span class="act-icon">⚔️</span>
+              <span class="act-label">Strike</span>
+              <span class="act-sub">Physical</span>
+            </button>
+            <button class="action-btn skill-btn" data-action="skill" id="btn-combat-skill">
+              <span class="act-icon">🔥</span>
+              <span class="act-label" id="skill-name">Cleave</span>
+              <span class="act-sub" id="skill-cost">12 MP</span>
+            </button>
+            <button class="action-btn guard-btn" data-action="guard">
+              <span class="act-icon">🛡️</span>
+              <span class="act-label">Guard</span>
+              <span class="act-sub">+8 MP / -50% DMG</span>
+            </button>
+            <button class="action-btn potion-btn" data-action="potion" id="btn-combat-potion">
+              <span class="act-icon">🧪</span>
+              <span class="act-label">Potion</span>
+              <span class="act-sub" id="potion-count">x2</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Character, Inventory & Chronicle -->
+      <aside id="panel-sidebar" class="sidebar-panel">
+        <div class="sidebar-tabs">
+          <button class="tab-btn active" data-tab="inventory">🎒 Gear &amp; Bag</button>
+          <button class="tab-btn" data-tab="stats">📜 Hero</button>
+          <button class="tab-btn" data-tab="chronicle">📖 Chronicle</button>
+        </div>
+
+        <div id="tab-inventory" class="tab-content active">
+          <div class="equip-slots">
+            <div class="equip-slot">
+              <span class="slot-label">Weapon</span>
+              <span id="equip-weapon" class="slot-value">Iron Shortsword (+4 ATK)</span>
+            </div>
+            <div class="equip-slot">
+              <span class="slot-label">Armor</span>
+              <span id="equip-armor" class="slot-value">Traveler's Cloak (+2 DEF)</span>
+            </div>
+          </div>
+          <h4 class="sub-heading">Satchel</h4>
+          <ul id="inventory-list" class="inventory-list"></ul>
+        </div>
+
+        <div id="tab-stats" class="tab-content">
+          <div class="stats-grid" id="stats-grid"></div>
+        </div>
+
+        <div id="tab-chronicle" class="tab-content">
+          <ul id="chronicle-list" class="chronicle-list"></ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <button class="mobile-nav-btn active" data-mobile-target="adventure">
+        <span>⚔️</span>
+        <span>Adventure</span>
+      </button>
+      <button class="mobile-nav-btn" data-mobile-target="inventory">
+        <span>🎒</span>
+        <span>Bag</span>
+      </button>
+      <button class="mobile-nav-btn" data-mobile-target="stats">
+        <span>📜</span>
+        <span>Hero</span>
+      </button>
+      <button class="mobile-nav-btn" data-mobile-target="chronicle">
+        <span>📖</span>
+        <span>Log</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal for Game Menu / Victory / Game Over -->
+  <div id="game-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title" class="modal-title">Chronicle Paused</h2>
+      <p id="modal-desc" class="modal-desc">Your progress is automatically inscribed.</p>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
