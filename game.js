@@ -1046,6 +1046,21 @@ function bindUIEvents() {
     document.getElementById('home-menu').classList.remove('hidden');
   });
 
+  document.getElementById('btn-howto').addEventListener('click', () => {
+    document.getElementById('title-screen').classList.remove('active');
+    document.getElementById('howto-screen').classList.add('active');
+  });
+
+  document.getElementById('btn-howto-back').addEventListener('click', () => {
+    document.getElementById('howto-screen').classList.remove('active');
+    document.getElementById('title-screen').classList.add('active');
+  });
+
+  document.getElementById('btn-howto-play').addEventListener('click', () => {
+    document.getElementById('howto-screen').classList.remove('active');
+    document.getElementById('btn-play').click();
+  });
+
   document.getElementById('btn-settings').addEventListener('click', openSettingsPage);
 
   document.getElementById('btn-settings-back').addEventListener('click', () => {
