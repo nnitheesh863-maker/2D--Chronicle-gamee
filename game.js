@@ -479,6 +479,14 @@ function renderAll() {
   document.getElementById('hud-gold').textContent = state.gold;
   document.getElementById('hud-xp').textContent = `${state.xp}/${state.xpNext}`;
 
+  // Magical Objects Inventory
+  const invCoins = document.getElementById('inv-coins');
+  const invKeys = document.getElementById('inv-keys');
+  const invFragments = document.getElementById('inv-fragments');
+  if (invCoins) invCoins.textContent = state.gold;
+  if (invKeys) invKeys.textContent = `${state.keys || 0} / 3`;
+  if (invFragments) invFragments.textContent = `${state.fragments || 0} / 3`;
+
   // Equipment
   document.getElementById('equip-weapon').textContent = `${state.equipment.weapon.name} (+${state.equipment.weapon.atk} ATK)`;
   document.getElementById('equip-armor').textContent = `${state.equipment.armor.name} (+${state.equipment.armor.def} DEF)`;
