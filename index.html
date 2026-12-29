@@ -45,6 +45,9 @@
         <button id="btn-settings" class="menu-btn menu-btn-outline">
           <span class="menu-btn-text">⚙️ Settings</span>
         </button>
+        <button id="btn-howto" class="menu-btn menu-btn-outline">
+          <span class="menu-btn-text">📖 How to Play</span>
+        </button>
       </div>
 
       <!-- Class Selection (shown after clicking Play) -->
@@ -143,6 +146,39 @@
             <option value="ta">தமிழ் (Tamil)</option>
           </select>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play Screen -->
+  <div id="howto-screen" class="screen">
+    <div class="howto-container">
+      <div class="settings-header">
+        <button id="btn-howto-back" class="btn btn-outline btn-sm">← Back</button>
+        <h2 class="section-heading">How to Play</h2>
+      </div>
+      <div class="howto-grid">
+        <div class="howto-card">
+          <div class="howto-icon">🕹️</div>
+          <h3>Movement &amp; Controls</h3>
+          <p>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> on desktop, or the on-screen <strong>Touch D-Pad</strong> on mobile, to move your hero and collect glowing motes &amp; keys.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-icon">🧩</div>
+          <h3>Ancient Puzzles</h3>
+          <p>Open the <strong>🧩 Puzzles</strong> menu in-game to solve Memory, Number, and Matching trials for bonus Gold, XP, and Potions.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-icon">🗺️</div>
+          <h3>Missions &amp; Levels</h3>
+          <p>Collect <strong>3 Magical Keys</strong> in Level 1 to unlock the World Map, gather the 3 Codex Fragments, and defeat Malakor in Level 10.</p>
+        </div>
+      </div>
+      <div class="howto-actions">
+        <button id="btn-howto-play" class="menu-btn menu-btn-primary">
+          <span class="menu-btn-glow"></span>
+          <span class="menu-btn-text">⚔️ Start Playing</span>
+        </button>
       </div>
     </div>
   </div>
