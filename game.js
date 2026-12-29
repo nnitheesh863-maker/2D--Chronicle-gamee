@@ -293,6 +293,8 @@ function createInitialState(classId) {
     nodeId: 'start',
     score: 0,
     gold: 25,
+    keys: 0,
+    fragments: 0,
     xp: 0,
     xpNext: 100,
     level: 1,
