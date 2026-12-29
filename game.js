@@ -252,6 +252,12 @@ const ENEMIES = {
 };
 
 function unlockNextLevel(nextLvl) {
+  if (state && state.levelProgress) {
+    if (state.levelProgress.keys < state.levelProgress.keysReq || !state.levelProgress.puzzle) {
+      addChronicle('⚠️ Complete all level objectives (3 Hidden Keys + 1 Puzzle) to unlock the next level!');
+      return false;
+    }
+  }
   const current = parseInt(localStorage.getItem(UNLOCKED_LEVEL_KEY) || '1', 10);
   if (nextLvl > current && nextLvl <= 10) {
     localStorage.setItem(UNLOCKED_LEVEL_KEY, String(nextLvl));
@@ -259,6 +265,7 @@ function unlockNextLevel(nextLvl) {
   if (state) {
     state.score = (state.score || 0) + 100;
   }
+  return true;
 }
 
 const STORY_NODES = {
@@ -415,6 +422,7 @@ function createInitialState(classId) {
     gold: 25,
     keys: 0,
     fragments: 0,
+    levelProgress: { keys: 0, keysReq: 3, puzzle: false },
     xp: 0,
     xpNext: 100,
     level: 1,
@@ -652,6 +660,20 @@ function renderAll() {
   });
 }
 
+function updateMissionProgressUI() {
+  if (!state || !state.levelProgress) return;
+  const lvlObj = WORLD_LEVELS.find((l) => l.nodeId === state.nodeId);
+  const lvlNum = lvlObj ? lvlObj.level : 1;
+  const lp = state.levelProgress;
+  const missionEl = document.getElementById('mission-progress');
+  if (missionEl) {
+    const allDone = lp.keys >= lp.keysReq && lp.puzzle;
+    missionEl.textContent = allDone
+      ? `Level ${lvlNum} / 10 • ✅ All Objectives Complete! Proceed below`
+      : `Level ${lvlNum} / 10 • 🗝️ Keys: ${lp.keys}/${lp.keysReq} | 🧩 Puzzle: ${lp.puzzle ? '✅' : '❌'}`;
+  }
+}
+
 function renderNode(nodeId) {
   if (nodeId === 'victory_complete') {
     showVictoryScreen();
@@ -668,19 +690,16 @@ function renderNode(nodeId) {
   }
 
   state.nodeId = nodeId;
+  if (!state.levelProgress || state.levelProgress.nodeId !== nodeId) {
+    state.levelProgress = { nodeId, keys: 0, keysReq: 3, puzzle: false };
+    if (typeof window.resetArenaKeys === 'function') window.resetArenaKeys();
+  }
   const node = STORY_NODES[nodeId];
   document.getElementById('hud-location').textContent = node.title;
   document.getElementById('scene-chapter').textContent = node.chapter;
   document.getElementById('scene-title').textContent = node.title;
 
-  const lvlObj = WORLD_LEVELS.find((l) => l.nodeId === nodeId);
-  const lvlNum = lvlObj ? lvlObj.level : 1;
-  const missionEl = document.getElementById('mission-progress');
-  if (missionEl) {
-    missionEl.textContent = nodeId === 'start'
-      ? `Level 1 / 10 • Mission: Collect 3 Magical Keys (0/3)`
-      : `Level ${lvlNum} / 10 • ${node.title}`;
-  }
+  updateMissionProgressUI();
 
   if (node.combat) {
     startCombat(node.combat, node.winNext);
@@ -1425,8 +1444,12 @@ function grantPuzzleReward(title, gold, xp, givePotion = false) {
   if (state) {
     state.gold += gold;
     state.xp += xp;
+    if (state.levelProgress) {
+      state.levelProgress.puzzle = true;
+    }
     if (givePotion) addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 });
     addChronicle(`Solved ${title}! Earned +${gold} Gold${xp ? `, +${xp} XP` : ''}${givePotion ? ' & Crimson Potion' : ''}.`);
+    updateMissionProgressUI();
     renderAll();
     saveGame();
   }
@@ -1595,12 +1618,15 @@ function initExploreArena() {
   };
 
   let mote = spawnMote();
-  let forestKeys = [
-    { x: 110, y: 45, collected: false },
-    { x: 520, y: 50, collected: false },
-    { x: 320, y: 140, collected: false }
-  ];
-  let missionComplete = false;
+  let forestKeys = [];
+  window.resetArenaKeys = function () {
+    forestKeys = [
+      { x: 90 + Math.random() * 100, y: 40 + Math.random() * 40, collected: false },
+      { x: 280 + Math.random() * 100, y: 90 + Math.random() * 50, collected: false },
+      { x: 470 + Math.random() * 100, y: 40 + Math.random() * 90, collected: false }
+    ];
+  };
+  window.resetArenaKeys();
   const trees = [
     { x: 55, y: 35 }, { x: 190, y: 135 }, { x: 430, y: 35 }, { x: 585, y: 130 }
   ];
@@ -1669,43 +1695,20 @@ function initExploreArena() {
       mote = spawnMote();
     }
 
-    // Check 3 Magical Keys collection in Level 1
-    if (state && state.nodeId === 'start' && !missionComplete) {
+    // Check 3 Hidden Keys collection in any level
+    if (state && state.levelProgress) {
       forestKeys.forEach((k) => {
         if (!k.collected && Math.hypot(player.x - k.x, player.y - k.y) < player.radius + 14) {
           k.collected = true;
           const count = forestKeys.filter((fk) => fk.collected).length;
+          state.levelProgress.keys = count;
           state.keys = count;
           state.score = (state.score || 0) + 50;
-          const missionEl = document.getElementById('mission-progress');
-          if (missionEl) {
-            missionEl.textContent = count === 3
-              ? 'Level 1 / 10 • ✅ Mission Complete! (3/3 Keys)'
-              : `Level 1 / 10 • Mission: Collect 3 Magical Keys (${count}/3)`;
-          }
-          addChronicle(`Found Magical Key (${count}/3) in the Mysterious Forest! (+50 Score)`);
+          SoundManager.playReward();
+          updateMissionProgressUI();
+          addChronicle(`Found Hidden Key (${count}/3)! (+50 Score)`);
           renderAll();
-
-          if (count === 3) {
-            missionComplete = true;
-            const currentUnlocked = parseInt(localStorage.getItem(UNLOCKED_LEVEL_KEY) || '1', 10);
-            if (currentUnlocked < 2) {
-              localStorage.setItem(UNLOCKED_LEVEL_KEY, '2');
-            }
-            addChronicle('Mission Complete! Level 2 (Whispering Oak) is now unlocked!');
-            renderAll();
-            saveGame();
-
-            const choicesEl = document.getElementById('choices-container');
-            if (choicesEl) {
-              const btn = document.createElement('button');
-              btn.className = 'choice-btn';
-              btn.style.borderColor = 'var(--gold-light)';
-              btn.innerHTML = '<span>🎉 Mission Complete! Open World Map (Level 2 Unlocked)</span><span class="choice-tag">Next Level</span>';
-              btn.onclick = () => openWorldMap();
-              choicesEl.prepend(btn);
-            }
-          }
+          saveGame();
         }
       });
     }
@@ -1724,8 +1727,8 @@ function initExploreArena() {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
     }
 
-    // Draw Mysterious Forest trees & 3 Magical Keys on Level 1
-    if (state && state.nodeId === 'start') {
+    // Draw Mysterious Forest trees & 3 Hidden Keys
+    if (state && state.levelProgress) {
       ctx.font = '24px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1742,12 +1745,13 @@ function initExploreArena() {
         }
       });
 
-      const collectedCount = forestKeys.filter((k) => k.collected).length;
+      const lp = state.levelProgress;
+      const allDone = lp.keys >= lp.keysReq && lp.puzzle;
       ctx.font = '600 13px Inter, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillStyle = missionComplete ? '#34d399' : '#f6e27a';
+      ctx.fillStyle = allDone ? '#34d399' : '#f6e27a';
       ctx.fillText(
-        missionComplete ? '✅ Mission Complete! Level 2 Unlocked' : `🗝️ Magical Keys: ${collectedCount} / 3`,
+        allDone ? '✅ All Objectives Complete!' : `🗝️ Keys: ${lp.keys}/${lp.keysReq} | 🧩 Puzzle: ${lp.puzzle ? '✅' : '❌'}`,
         12,
         20
       );
