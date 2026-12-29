@@ -1306,7 +1306,14 @@ function initExploreArena() {
         if (!k.collected && Math.hypot(player.x - k.x, player.y - k.y) < player.radius + 14) {
           k.collected = true;
           const count = forestKeys.filter((fk) => fk.collected).length;
-          addChronicle(`Found Magical Key (${count}/3) in the Mysterious Forest!`);
+          state.score = (state.score || 0) + 50;
+          const missionEl = document.getElementById('mission-progress');
+          if (missionEl) {
+            missionEl.textContent = count === 3
+              ? 'Level 1 / 10 • ✅ Mission Complete! (3/3 Keys)'
+              : `Level 1 / 10 • Mission: Collect 3 Magical Keys (${count}/3)`;
+          }
+          addChronicle(`Found Magical Key (${count}/3) in the Mysterious Forest! (+50 Score)`);
           renderAll();
 
           if (count === 3) {
