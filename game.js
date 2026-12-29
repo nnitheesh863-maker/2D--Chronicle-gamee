@@ -1062,6 +1062,22 @@ function openSettingsModal() {
   const actions = document.getElementById('modal-actions');
   actions.innerHTML = '';
 
+  const btnMusic = document.createElement('button');
+  btnMusic.className = 'btn btn-outline';
+  btnMusic.textContent = `🎵 Background Music: ${SoundManager.musicMuted ? 'OFF' : 'ON'}`;
+  btnMusic.onclick = () => {
+    const on = SoundManager.toggleMusic();
+    btnMusic.textContent = `🎵 Background Music: ${on ? 'ON' : 'OFF'}`;
+  };
+
+  const btnSfx = document.createElement('button');
+  btnSfx.className = 'btn btn-outline';
+  btnSfx.textContent = `🔊 Sound Effects: ${SoundManager.sfxMuted ? 'OFF' : 'ON'}`;
+  btnSfx.onclick = () => {
+    const on = SoundManager.toggleSfx();
+    btnSfx.textContent = `🔊 Sound Effects: ${on ? 'ON' : 'OFF'}`;
+  };
+
   const btnEmbers = document.createElement('button');
   btnEmbers.className = 'btn btn-outline';
   btnEmbers.textContent = `Ember Particles: ${embersOn ? 'ON' : 'OFF'}`;
@@ -1085,7 +1101,7 @@ function openSettingsModal() {
   btnClose.textContent = 'Close';
   btnClose.onclick = () => modal.classList.add('hidden');
 
-  actions.append(btnEmbers, btnClear, btnClose);
+  actions.append(btnMusic, btnSfx, btnEmbers, btnClear, btnClose);
   modal.classList.remove('hidden');
 }
 
@@ -1201,6 +1217,7 @@ function showPuzzleIntro(puzzle) {
 }
 
 function grantPuzzleReward(title, gold, xp, givePotion = false) {
+  SoundManager.playReward();
   if (state) {
     state.gold += gold;
     state.xp += xp;
