@@ -159,6 +159,20 @@
           <h2 class="scene-title" id="scene-title">The Ashen Gate</h2>
         </div>
 
+        <!-- Interactive 2D Character Movement Arena -->
+        <div class="explore-arena">
+          <canvas id="explore-canvas" width="640" height="180" aria-label="Character Exploration Arena"></canvas>
+          <div class="explore-hint">Move: WASD / Arrows</div>
+          <div class="touch-dpad" aria-label="Touch Movement Controls">
+            <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+            <div class="dpad-mid">
+              <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+              <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+              <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Narrative View -->
         <div id="narrative-view" class="narrative-view">
           <div id="story-text" class="story-text"></div>
