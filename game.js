@@ -277,16 +277,20 @@ function renderClassSelection() {
 }
 
 function checkSavedGame() {
+  const btnContinue = document.getElementById('btn-continue');
+  const summary = document.getElementById('continue-summary');
   const raw = localStorage.getItem(SAVE_KEY);
-  if (!raw) return;
+  if (!raw) {
+    btnContinue.disabled = true;
+    summary.textContent = 'No saved journey';
+    return;
+  }
   try {
     const saved = JSON.parse(raw);
-    const banner = document.getElementById('continue-banner');
-    const summary = document.getElementById('continue-summary');
     const node = STORY_NODES[saved.nodeId] || STORY_NODES.start;
     summary.textContent = `${saved.hero.name} (Lv. ${saved.level}) — ${node.title}`;
-    banner.classList.remove('hidden');
-    document.getElementById('btn-continue').onclick = () => {
+    btnContinue.disabled = false;
+    btnContinue.onclick = () => {
       state = saved;
       enterGameScreen();
     };
@@ -637,6 +641,19 @@ function shakeElement(id) {
 
 /* ================= UI EVENTS ================= */
 function bindUIEvents() {
+  // Home Screen Buttons
+  document.getElementById('btn-play').addEventListener('click', () => {
+    document.getElementById('home-menu').classList.add('hidden');
+    document.getElementById('class-select-section').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-back-home').addEventListener('click', () => {
+    document.getElementById('class-select-section').classList.add('hidden');
+    document.getElementById('home-menu').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+
   // Combat buttons
   document.querySelectorAll('.action-btn').forEach((btn) => {
     btn.addEventListener('click', () => handleCombatAction(btn.dataset.action));
@@ -694,6 +711,43 @@ function bindUIEvents() {
     actions.append(resume, newGame);
     modal.classList.remove('hidden');
   });
+}
+
+function openSettingsModal() {
+  const modal = document.getElementById('game-modal');
+  const canvas = document.getElementById('ember-canvas');
+  const embersOn = canvas.style.display !== 'none';
+
+  document.getElementById('modal-title').textContent = 'Settings';
+  document.getElementById('modal-desc').textContent = 'Customize your Chronicle experience.';
+  const actions = document.getElementById('modal-actions');
+  actions.innerHTML = '';
+
+  const btnEmbers = document.createElement('button');
+  btnEmbers.className = 'btn btn-outline';
+  btnEmbers.textContent = `Ember Particles: ${embersOn ? 'ON' : 'OFF'}`;
+  btnEmbers.onclick = () => {
+    const next = canvas.style.display === 'none';
+    canvas.style.display = next ? 'block' : 'none';
+    btnEmbers.textContent = `Ember Particles: ${next ? 'ON' : 'OFF'}`;
+  };
+
+  const btnClear = document.createElement('button');
+  btnClear.className = 'btn btn-outline';
+  btnClear.textContent = 'Clear Saved Journey';
+  btnClear.onclick = () => {
+    localStorage.removeItem(SAVE_KEY);
+    checkSavedGame();
+    modal.classList.add('hidden');
+  };
+
+  const btnClose = document.createElement('button');
+  btnClose.className = 'btn btn-gold';
+  btnClose.textContent = 'Close';
+  btnClose.onclick = () => modal.classList.add('hidden');
+
+  actions.append(btnEmbers, btnClear, btnClose);
+  modal.classList.remove('hidden');
 }
 
 /* ================= EMBER PARTICLES ================= */

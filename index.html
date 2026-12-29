@@ -13,7 +13,7 @@
   <!-- Atmospheric Ember Canvas -->
   <canvas id="ember-canvas" aria-hidden="true"></canvas>
 
-  <!-- Title / Class Selection Screen -->
+  <!-- Title / Home Screen -->
   <div id="title-screen" class="screen active">
     <div class="title-container">
       <div class="crest-emblem" aria-hidden="true">
@@ -32,16 +32,27 @@
       <h1 class="game-title">CHRONICLE</h1>
       <p class="game-subtitle">A Tale of Ash, Steel &amp; Forgotten Magic</p>
 
-      <div id="continue-banner" class="continue-banner hidden">
-        <div class="continue-info">
-          <span class="continue-label">Saved Journey Found</span>
-          <span id="continue-summary" class="continue-summary"></span>
-        </div>
-        <button id="btn-continue" class="btn btn-gold">Continue Chronicle</button>
+      <!-- Main Home Menu Buttons -->
+      <div id="home-menu" class="home-menu">
+        <button id="btn-play" class="menu-btn menu-btn-primary">
+          <span class="menu-btn-glow"></span>
+          <span class="menu-btn-text">⚔️ Play</span>
+        </button>
+        <button id="btn-continue" class="menu-btn menu-btn-secondary" disabled>
+          <span class="menu-btn-text">📜 Continue</span>
+          <span id="continue-summary" class="continue-subtext">No saved journey</span>
+        </button>
+        <button id="btn-settings" class="menu-btn menu-btn-outline">
+          <span class="menu-btn-text">⚙️ Settings</span>
+        </button>
       </div>
 
-      <div class="class-select-section">
-        <h2 class="section-heading">Choose Your Calling</h2>
+      <!-- Class Selection (shown after clicking Play) -->
+      <div id="class-select-section" class="class-select-section hidden">
+        <div class="class-select-header">
+          <button id="btn-back-home" class="btn btn-outline btn-sm">← Back</button>
+          <h2 class="section-heading">Choose Your Calling</h2>
+        </div>
         <div class="class-grid" id="class-grid">
           <!-- Populated by JS -->
         </div>
