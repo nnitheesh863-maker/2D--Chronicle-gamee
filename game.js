@@ -3,6 +3,7 @@
    ========================================================= */
 
 const SAVE_KEY = 'chronicle_save_v1';
+const PLAYER_NAME_KEY = 'chronicle_player_name';
 
 const CLASSES = {
   vanguard: {
@@ -214,6 +215,7 @@ let combatState = null;
 
 function createInitialState(classId) {
   const cls = CLASSES[classId];
+  const playerName = localStorage.getItem(PLAYER_NAME_KEY) || cls.name;
   return {
     classId,
     nodeId: 'start',
@@ -222,7 +224,8 @@ function createInitialState(classId) {
     xpNext: 100,
     level: 1,
     hero: {
-      name: cls.name,
+      name: playerName,
+      className: cls.name,
       icon: cls.icon,
       hp: cls.hp,
       maxHp: cls.hp,
