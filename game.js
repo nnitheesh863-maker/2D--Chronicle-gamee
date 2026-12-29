@@ -849,6 +849,9 @@ function bindUIEvents() {
     });
   });
 
+  // Puzzles Modal
+  document.getElementById('btn-puzzles').addEventListener('click', openPuzzleMenu);
+
   // Menu Modal
   document.getElementById('btn-menu').addEventListener('click', () => {
     const modal = document.getElementById('game-modal');
@@ -909,7 +912,226 @@ function openSettingsModal() {
   modal.classList.remove('hidden');
 }
 
-/* ================= 2D CHARACTER MOVEMENT ARENA ================= */
+/* ================= ANCIENT PUZZLES ================= */
+function openPuzzleMenu() {
+  const modal = document.getElementById('puzzle-modal');
+  document.getElementById('puzzle-title').textContent = 'Ancient Puzzles';
+  document.getElementById('puzzle-desc').textContent = 'Select a trial to earn Gold, XP, and magical rewards.';
+  document.getElementById('puzzle-body').innerHTML = '';
+  const actions = document.getElementById('puzzle-actions');
+  actions.innerHTML = '';
+
+  const puzzles = [
+    {
+      name: '🔮 Memory Puzzle — Runic Sequence',
+      instructions: 'Watch the 4 elemental runes light up in order, then repeat the exact sequence.',
+      rewardText: '+35 Gold, +25 XP',
+      start: startMemoryPuzzle
+    },
+    {
+      name: '🔢 Number Puzzle — Arcane Cipher',
+      instructions: 'Study the ancient number sequence and enter the missing number to break the seal.',
+      rewardText: '+40 Gold, +30 XP',
+      start: startNumberPuzzle
+    },
+    {
+      name: '🃏 Matching Puzzle — Relic Pairs',
+      instructions: 'Flip cards to match all 3 pairs of magical relics.',
+      rewardText: '+30 Gold & Crimson Potion',
+      start: startMatchingPuzzle
+    }
+  ];
+
+  puzzles.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-outline';
+    btn.textContent = p.name;
+    btn.onclick = () => showPuzzleIntro(p);
+    actions.appendChild(btn);
+  });
+
+  const close = document.createElement('button');
+  close.className = 'btn btn-gold';
+  close.textContent = 'Close';
+  close.onclick = () => modal.classList.add('hidden');
+  actions.appendChild(close);
+
+  modal.classList.remove('hidden');
+}
+
+function showPuzzleIntro(puzzle) {
+  document.getElementById('puzzle-title').textContent = puzzle.name;
+  document.getElementById('puzzle-desc').textContent = `${puzzle.instructions} Reward: ${puzzle.rewardText}.`;
+  document.getElementById('puzzle-body').innerHTML = '';
+  const actions = document.getElementById('puzzle-actions');
+  actions.innerHTML = '';
+
+  const startBtn = document.createElement('button');
+  startBtn.className = 'btn btn-gold';
+  startBtn.textContent = 'Start Puzzle';
+  startBtn.onclick = () => puzzle.start();
+
+  const backBtn = document.createElement('button');
+  backBtn.className = 'btn btn-outline';
+  backBtn.textContent = '← Back';
+  backBtn.onclick = openPuzzleMenu;
+
+  actions.append(startBtn, backBtn);
+}
+
+function grantPuzzleReward(title, gold, xp, givePotion = false) {
+  if (state) {
+    state.gold += gold;
+    state.xp += xp;
+    if (givePotion) addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 });
+    addChronicle(`Solved ${title}! Earned +${gold} Gold${xp ? `, +${xp} XP` : ''}${givePotion ? ' & Crimson Potion' : ''}.`);
+    renderAll();
+    saveGame();
+  }
+  document.getElementById('puzzle-title').textContent = '🎉 Puzzle Solved!';
+  document.getElementById('puzzle-desc').textContent = `You earned +${gold} Gold${xp ? `, +${xp} XP` : ''}${givePotion ? ' and a Crimson Potion' : ''}!`;
+  document.getElementById('puzzle-body').innerHTML = '';
+  const actions = document.getElementById('puzzle-actions');
+  actions.innerHTML = '';
+  const doneBtn = document.createElement('button');
+  doneBtn.className = 'btn btn-gold';
+  doneBtn.textContent = 'Claim Reward & Continue';
+  doneBtn.onclick = () => document.getElementById('puzzle-modal').classList.add('hidden');
+  actions.appendChild(doneBtn);
+}
+
+function startMemoryPuzzle() {
+  const runes = ['🔥', '💧', '✨', '🌿'];
+  const seq = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
+  let step = 0;
+  let canClick = false;
+
+  document.getElementById('puzzle-desc').textContent = 'Watch the runes carefully...';
+  const body = document.getElementById('puzzle-body');
+  const actions = document.getElementById('puzzle-actions');
+  actions.innerHTML = '';
+
+  const grid = document.createElement('div');
+  grid.className = 'rune-grid';
+  const btns = runes.map((r, idx) => {
+    const b = document.createElement('button');
+    b.className = 'rune-btn';
+    b.textContent = r;
+    b.onclick = () => {
+      if (!canClick) return;
+      b.classList.add('lit');
+      setTimeout(() => b.classList.remove('lit'), 220);
+      if (idx === seq[step]) {
+        step += 1;
+        if (step === seq.length) {
+          canClick = false;
+          setTimeout(() => grantPuzzleReward('Memory Puzzle', 35, 25), 300);
+        }
+      } else {
+        canClick = false;
+        document.getElementById('puzzle-desc').textContent = 'Wrong rune! Try again.';
+        setTimeout(startMemoryPuzzle, 900);
+      }
+    };
+    grid.appendChild(b);
+    return b;
+  });
+  body.innerHTML = '';
+  body.appendChild(grid);
+
+  seq.forEach((rIdx, i) => {
+    setTimeout(() => {
+      btns[rIdx].classList.add('lit');
+      setTimeout(() => btns[rIdx].classList.remove('lit'), 380);
+      if (i === seq.length - 1) {
+        setTimeout(() => {
+          canClick = true;
+          document.getElementById('puzzle-desc').textContent = 'Now repeat the sequence!';
+        }, 450);
+      }
+    }, (i + 1) * 600);
+  });
+}
+
+function startNumberPuzzle() {
+  const ciphers = [
+    { seq: '2  •  4  •  8  •  16  •  ?', ans: '32' },
+    { seq: '3  •  6  •  12  •  24  •  ?', ans: '48' },
+    { seq: '5  •  10  •  20  •  40  •  ?', ans: '80' }
+  ];
+  const pick = ciphers[Math.floor(Math.random() * ciphers.length)];
+
+  document.getElementById('puzzle-desc').textContent = 'What number completes the arcane sequence?';
+  const body = document.getElementById('puzzle-body');
+  body.innerHTML = `
+    <div class="cipher-seq">${pick.seq}</div>
+    <input type="number" id="cipher-input" class="name-input" placeholder="Enter number..." />
+  `;
+
+  const actions = document.getElementById('puzzle-actions');
+  actions.innerHTML = '';
+  const submit = document.createElement('button');
+  submit.className = 'btn btn-gold';
+  submit.textContent = 'Submit Answer';
+  submit.onclick = () => {
+    const val = document.getElementById('cipher-input').value.trim();
+    if (val === pick.ans) {
+      grantPuzzleReward('Number Puzzle', 40, 30);
+    } else {
+      document.getElementById('puzzle-desc').textContent = 'Incorrect! Look closely at the pattern and try again.';
+    }
+  };
+  actions.appendChild(submit);
+}
+
+function startMatchingPuzzle() {
+  const icons = ['🗝️', '🔮', '⚔️', '🗝️', '🔮', '⚔️'].sort(() => Math.random() - 0.5);
+  let flipped = [];
+  let matched = 0;
+
+  document.getElementById('puzzle-desc').textContent = 'Match all 3 pairs of magical relics.';
+  const body = document.getElementById('puzzle-body');
+  const actions = document.getElementById('puzzle-actions');
+  actions.innerHTML = '';
+
+  const grid = document.createElement('div');
+  grid.className = 'match-grid';
+  icons.forEach((icon) => {
+    const card = document.createElement('button');
+    card.className = 'match-card';
+    card.textContent = '?';
+    card.onclick = () => {
+      if (card.classList.contains('flipped') || card.classList.contains('matched') || flipped.length === 2) return;
+      card.classList.add('flipped');
+      card.textContent = icon;
+      flipped.push({ card, icon });
+
+      if (flipped.length === 2) {
+        const [a, b] = flipped;
+        if (a.icon === b.icon) {
+          a.card.classList.add('matched');
+          b.card.classList.add('matched');
+          matched += 1;
+          flipped = [];
+          if (matched === 3) {
+            setTimeout(() => grantPuzzleReward('Matching Puzzle', 30, 20, true), 350);
+          }
+        } else {
+          setTimeout(() => {
+            a.card.classList.remove('flipped');
+            b.card.classList.remove('flipped');
+            a.card.textContent = '?';
+            b.card.textContent = '?';
+            flipped = [];
+          }, 650);
+        }
+      }
+    };
+    grid.appendChild(card);
+  });
+  body.innerHTML = '';
+  body.appendChild(grid);
+}
 let arenaInitialized = false;
 
 function initExploreArena() {
