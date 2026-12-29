@@ -100,77 +100,77 @@ const ENEMIES = {
 const STORY_NODES = {
   start: {
     chapter: 'Chapter I',
-    title: 'The Ashen Gate',
+    title: 'The Mysterious Ancient Book',
     text: [
-      'Ash drifts like grey snow across the broken cobblestones of Oakhaven. Before you stands the Ashen Gate—the last threshold between the mortal realm and the cursed Whispering Woods.',
-      'A wounded sentinel leans against the archway, clutching a tarnished silver sigil. "You carry the look of one who still remembers the old vows," he rasps. "Beyond this gate, the Blight spreads. Will you take the road through the woods, or descend into the Sunken Sanctum?"'
+      'Beneath the broken cobblestones of Oakhaven, your fingers brush against cold ironbound leather. You unearth a mysterious ancient book—its cover etched with a pulsing sigil, its pages eerily blank.',
+      'As you open it, golden runes materialize in the air: "Three local magical fragments lie scattered nearby—Ember, Mist, and Starlight. Gather them to awaken the Codex and break the Blight."'
     ],
     choices: [
-      { text: 'Accept the sentinel’s sigil and enter the Whispering Woods', tag: 'Main Path', next: 'woods_entry', effect: (s) => { s.gold += 15; addChronicle('Received 15 Gold and the Sentinel’s blessing at the Ashen Gate.'); } },
+      { text: 'Search the Whispering Oak for the Fragment of Ember', tag: 'Fragment I', next: 'oak_ember', effect: (s) => { s.gold += 15; addChronicle('Unearthed the Ancient Book and set out for the Fragment of Ember.'); } },
       { text: 'Inspect the ruined watchtower for supplies first', tag: 'Stealth Check', req: { stat: 'stealth', val: 8 }, next: 'watchtower_loot', failNext: 'woods_ambush' },
-      { text: 'Channel your inner sense to read the gate’s runes', tag: 'Arcana Check', req: { stat: 'arcana', val: 8 }, next: 'gate_runes', failNext: 'woods_entry' }
+      { text: 'Channel your inner sense to read the book’s hidden runes', tag: 'Arcana Check', req: { stat: 'arcana', val: 8 }, next: 'gate_runes', failNext: 'oak_ember' }
     ]
   },
   watchtower_loot: {
     chapter: 'Chapter I',
     title: 'The Ruined Watchtower',
     text: [
-      'Moving silently past loose rubble, you slip into the collapsed watchtower. Beneath a fallen banner, you uncover a stash left behind by the King’s scouts: a Crimson Potion and a pouch of gold.'
+      'Moving silently past loose rubble, you slip into the collapsed watchtower. Beneath a fallen banner, you uncover a Crimson Potion and a pouch of gold.'
     ],
     choices: [
-      { text: 'Pocket the supplies and head into the Whispering Woods', next: 'woods_entry', effect: (s) => { s.gold += 25; addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 }); addChronicle('Looted a Crimson Potion and 25 Gold from the watchtower.'); } }
+      { text: 'Pocket the supplies and head toward the Whispering Oak', next: 'oak_ember', effect: (s) => { s.gold += 25; addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 }); addChronicle('Looted a Crimson Potion and 25 Gold from the watchtower.'); } }
     ]
   },
   gate_runes: {
     chapter: 'Chapter I',
-    title: 'Echoes of the Old Vow',
+    title: 'Echoes of the Codex',
     text: [
-      'Your fingertips trace the glowing sigils. Warmth surges through your veins, restoring your spirit and revealing a hidden ward.',
-      'You step through the gate with renewed vigor.'
+      'Your fingertips trace the glowing sigils on the ancient book. Warmth surges through your veins, restoring your spirit and sharpening your blade.'
     ],
     choices: [
-      { text: 'Continue into the Whispering Woods', next: 'woods_entry', effect: (s) => { s.hero.mp = s.hero.maxMp; s.hero.atk += 2; addChronicle('Unlocked the Ashen Gate runes (+2 ATK, MP restored).'); } }
+      { text: 'Follow the book’s compass toward the Whispering Oak', next: 'oak_ember', effect: (s) => { s.hero.mp = s.hero.maxMp; s.hero.atk += 2; addChronicle('Awakened the Codex’s first rune (+2 ATK, MP restored).'); } }
     ]
   },
   woods_ambush: {
     chapter: 'Chapter I',
     title: 'Ambush in the Brush',
     text: [
-      'A loose stone clatters beneath your boot! From the twisted roots, a pair of ember-red eyes locks onto you. A Gloomfang Wolf lunges from the mist!'
+      'A loose stone clatters beneath your boot! From the twisted roots, a Gloomfang Wolf lunges from the mist, drawn by the ancient book’s glow!'
     ],
     combat: 'gloomwolf',
-    winNext: 'woods_shrine'
+    winNext: 'oak_ember'
   },
-  woods_entry: {
+  oak_ember: {
     chapter: 'Chapter II',
-    title: 'The Whispering Woods',
+    title: 'The Fragment of Ember',
     text: [
-      'Ancient pines loom overhead, their needles humming with a faint, unnatural static. Halfway down the trail, a pack-beast—a Gloomfang Wolf—steps onto the path, baring fangs slick with dark ichor.'
+      'At the heart of the Whispering Oak, a hollow trunk pulses with warm, amber light. Nestled inside is the Fragment of Ember—a crystalline shard humming with ancient fire.',
+      'As you claim it, the shard melts into the blank pages of your book, inscribing a blazing verse. Suddenly, a Gloomfang Wolf emerges from the shadows!'
     ],
     choices: [
-      { text: 'Draw your weapon and face the beast', tag: 'Combat', combat: 'gloomwolf', winNext: 'woods_shrine' },
-      { text: 'Toss a handful of gold-wrapped rations to distract it', tag: 'Costs 15 Gold', reqGold: 15, next: 'woods_shrine', effect: (s) => { s.gold -= 15; addChronicle('Distracted the Gloomfang Wolf and slipped past.'); } }
+      { text: 'Defend the Fragment and fight the Gloomfang Wolf', tag: 'Combat', combat: 'gloomwolf', winNext: 'woods_shrine', effect: () => addChronicle('Discovered the Fragment of Ember!') },
+      { text: 'Toss a handful of gold-wrapped rations to distract it', tag: 'Costs 15 Gold', reqGold: 15, next: 'woods_shrine', effect: (s) => { s.gold -= 15; addChronicle('Discovered the Fragment of Ember and slipped past the wolf.'); } }
     ]
   },
   woods_shrine: {
     chapter: 'Chapter II',
-    title: 'Shrine of the Pale Moon',
+    title: 'The Sunken Well — Fragment of Mist',
     text: [
-      'Beyond the thicket lies a mossy clearing bathed in silver light. A hooded merchant warms her hands beside a cracked moon-shrine, her pack jingling with vials and steel.',
-      '"Rare to see a living soul out here," she says. "Care to trade, or rest by the shrine?"'
+      'Following the book’s glowing ink, you reach an old moon-shrine beside a sunken well. A hooded merchant warms her hands nearby, while a pale blue Fragment of Mist hovers just above the water.',
+      'You reach out and absorb the Fragment of Mist into the Codex, revealing a second chapter of forgotten magic.'
     ],
     choices: [
       { text: 'Buy a Crimson Potion (20 Gold)', tag: '20 Gold', reqGold: 20, next: 'woods_shrine', effect: (s) => { s.gold -= 20; addItem({ name: 'Crimson Potion', type: 'potion', heal: 35 }); addChronicle('Purchased a Crimson Potion from the wandering merchant.'); } },
       { text: 'Buy a Runed Steel Blade (+7 ATK, 45 Gold)', tag: '45 Gold', reqGold: 45, next: 'woods_shrine', effect: (s) => { s.gold -= 45; equipItem({ name: 'Runed Steel Blade', type: 'weapon', atk: 7 }); addChronicle('Purchased and equipped Runed Steel Blade.'); } },
-      { text: 'Rest at the Moon Shrine (Restore HP & MP)', tag: 'Rest', next: 'sanctum_gate', effect: (s) => { s.hero.hp = s.hero.maxHp; s.hero.mp = s.hero.maxMp; addChronicle('Rested at the Shrine of the Pale Moon.'); } },
-      { text: 'Press onward toward the Sunken Sanctum', next: 'sanctum_gate' }
+      { text: 'Rest at the Moon Shrine (Restore HP & MP)', tag: 'Rest', next: 'sanctum_gate', effect: (s) => { s.hero.hp = s.hero.maxHp; s.hero.mp = s.hero.maxMp; addChronicle('Claimed the Fragment of Mist and rested at the shrine.'); } },
+      { text: 'Descend into the Sunken Sanctum for the final fragment', next: 'sanctum_gate', effect: () => addChronicle('Claimed the Fragment of Mist.') }
     ]
   },
   sanctum_gate: {
     chapter: 'Chapter III',
     title: 'The Sunken Sanctum',
     text: [
-      'Stone steps descend into a flooded cathedral of obsidian. Torchlight flickers against submerged statues. Guarding the central bridge stands a towering Blighted Knight, its rusted greatsword humming with dark resonance.'
+      'Stone steps descend into a flooded cathedral of obsidian. Guarding the central bridge stands a towering Blighted Knight, its rusted greatsword humming with dark resonance.'
     ],
     choices: [
       { text: 'Challenge the Blighted Knight', tag: 'Combat', combat: 'blightknight', winNext: 'spire_ascent' }
@@ -178,20 +178,20 @@ const STORY_NODES = {
   },
   spire_ascent: {
     chapter: 'Chapter III',
-    title: 'The Obsidian Spire',
+    title: 'The Fragment of Starlight',
     text: [
-      'With the knight defeated, you ascend the spiral stair of the Obsidian Spire. Cold wind howls through shattered stained glass. A Cinder Wraith materializes from the braziers, blocking the summit!'
+      'At the top of the Obsidian Spire, the final Fragment of Starlight floats above a shattered altar. As you touch it, all three fragments unite within the ancient book, illuminating the sky! A Cinder Wraith rises to stop you!'
     ],
     choices: [
-      { text: 'Banish the Cinder Wraith', tag: 'Combat', combat: 'cinderwraith', winNext: 'boss_threshold' }
+      { text: 'Banish the Cinder Wraith with the awakened Codex', tag: 'Combat', combat: 'cinderwraith', winNext: 'boss_threshold', effect: () => addChronicle('Discovered the Fragment of Starlight — The Ancient Book is complete!') }
     ]
   },
   boss_threshold: {
     chapter: 'Chapter IV',
     title: 'Crown of Ashes',
     text: [
-      'You stand before the summit altar. The sky above churns with embers. Seated upon a throne of fused blades is Malakor, The Ash-Born—the dragonkin warlord who shattered Oakhaven.',
-      'He rises, wings unfurling like burning banners. "So, a mortal dares climb the Spire. Let us see if your chronicle ends in ash!"'
+      'The completed Codex hovers beside you, its pages radiating pure starlight. Seated upon a throne of fused blades is Malakor, The Ash-Born.',
+      'He rises, wings unfurling like burning banners. "You dare bring that cursed book here? Let us see if your chronicle ends in ash!"'
     ],
     choices: [
       { text: 'Face Malakor, The Ash-Born', tag: 'Final Boss', combat: 'malakor', winNext: 'victory' }
@@ -201,8 +201,8 @@ const STORY_NODES = {
     chapter: 'Epilogue',
     title: 'Dawn Over Oakhaven',
     text: [
-      'With a final, echoing strike, Malakor’s Crown of Ashes shatters into harmless light. The storm above the Obsidian Spire parts, revealing the first true sunrise Oakhaven has seen in a decade.',
-      'Your name will be sung in the halls of the restored citadel—a legend forged in steel, wit, and courage.'
+      'With a final, echoing strike, Malakor’s Crown of Ashes shatters into harmless light. The ancient book closes gently, its golden sigil fading into peace.',
+      'The storm above Oakhaven parts, revealing the first true sunrise in a decade. Your name—and the legend of the three fragments—will be sung for generations.'
     ],
     choices: [
       { text: 'Begin a New Chronicle', next: 'restart' }
@@ -431,7 +431,7 @@ function renderNode(nodeId) {
   document.getElementById('narrative-view').classList.remove('hidden');
 
   const storyEl = document.getElementById('story-text');
-  storyEl.innerHTML = node.text.map((p) => `<p>${p}</p>`).join('');
+  animateStoryText(storyEl, node.text);
 
   const choicesEl = document.getElementById('choices-container');
   choicesEl.innerHTML = '';
@@ -462,6 +462,46 @@ function renderNode(nodeId) {
     };
     choicesEl.appendChild(btn);
   });
+}
+
+let storyTimer = null;
+
+function animateStoryText(container, paragraphs) {
+  if (storyTimer) clearInterval(storyTimer);
+  container.innerHTML = '';
+
+  const fullParagraphs = paragraphs.map(() => document.createElement('p'));
+  fullParagraphs.forEach((p) => container.appendChild(p));
+
+  let pIdx = 0;
+  let cIdx = 0;
+
+  const finishImmediately = () => {
+    if (storyTimer) {
+      clearInterval(storyTimer);
+      storyTimer = null;
+    }
+    paragraphs.forEach((text, i) => {
+      fullParagraphs[i].textContent = text;
+    });
+  };
+
+  container.onclick = finishImmediately;
+
+  storyTimer = setInterval(() => {
+    if (pIdx >= paragraphs.length) {
+      clearInterval(storyTimer);
+      storyTimer = null;
+      return;
+    }
+    const targetText = paragraphs[pIdx];
+    cIdx += 2;
+    fullParagraphs[pIdx].textContent = targetText.slice(0, cIdx);
+    if (cIdx >= targetText.length) {
+      pIdx += 1;
+      cIdx = 0;
+    }
+  }, 18);
 }
 
 /* ================= INVENTORY & ITEMS ================= */
