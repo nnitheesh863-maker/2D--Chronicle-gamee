@@ -266,6 +266,19 @@ function unlockNextLevel(nextLvl) {
   if (state) {
     state.score = (state.score || 0) + 100;
   }
+  SoundManager.playReward();
+  const lvlModal = document.getElementById('level-complete-modal');
+  const lvlDesc = document.getElementById('lvl-comp-desc');
+  const nextObj = WORLD_LEVELS.find((l) => l.level === nextLvl);
+  if (lvlModal && lvlDesc) {
+    lvlDesc.textContent = nextObj
+      ? `Realm conquered! Level ${nextLvl}: ${nextObj.name} is now unlocked.`
+      : 'You have conquered this realm and unlocked the next chapter!';
+    lvlModal.classList.remove('hidden');
+    document.getElementById('btn-lvl-comp-continue').onclick = () => {
+      lvlModal.classList.add('hidden');
+    };
+  }
   return true;
 }
 

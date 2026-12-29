@@ -1591,6 +1591,12 @@ html, body {
   box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
 }
 
+.level-complete-card {
+  border: 2px solid var(--gold-light);
+  box-shadow: 0 0 45px rgba(246, 226, 122, 0.45), inset 0 0 20px rgba(212, 175, 55, 0.15);
+  animation: fadeIn 0.4s ease-out;
+}
+
 .power-fx-overlay {
   position: fixed;
   inset: 0;
