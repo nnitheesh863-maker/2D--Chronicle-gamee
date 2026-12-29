@@ -518,6 +518,87 @@ html, body {
   }
 }
 
+/* ================= SETTINGS SCREEN ================= */
+#settings-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+
+.settings-container {
+  max-width: 500px;
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 2rem 1.75rem;
+  box-shadow: var(--shadow-gold);
+  animation: fadeIn 0.45s ease-out;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 1.75rem;
+}
+
+.settings-header .btn-sm {
+  position: absolute;
+  left: 0;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.settings-header .section-heading {
+  margin-bottom: 0;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.setting-title {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  color: var(--gold-light);
+}
+
+.setting-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.setting-select {
+  background: rgba(11, 12, 16, 0.9);
+  color: var(--text-main);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
 /* ================= BUTTONS ================= */
 .btn {
   font-family: var(--font-heading);

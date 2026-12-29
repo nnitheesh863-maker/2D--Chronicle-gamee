@@ -100,6 +100,53 @@
     </div>
   </div>
 
+  <!-- Settings Screen -->
+  <div id="settings-screen" class="screen">
+    <div class="settings-container">
+      <div class="settings-header">
+        <button id="btn-settings-back" class="btn btn-outline btn-sm">← Back</button>
+        <h2 id="settings-heading" class="section-heading">Settings</h2>
+      </div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div class="setting-info">
+            <span id="lbl-music" class="setting-title">🎵 Background Music</span>
+            <span class="setting-sub">Ambient fantasy melody</span>
+          </div>
+          <button id="toggle-music" class="btn btn-gold btn-sm">ON</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span id="lbl-sfx" class="setting-title">🔊 Sound Effects</span>
+            <span class="setting-sub">Button clicks &amp; reward chimes</span>
+          </div>
+          <button id="toggle-sfx" class="btn btn-gold btn-sm">ON</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span id="lbl-difficulty" class="setting-title">⚔️ Difficulty</span>
+            <span class="setting-sub">Adjusts enemy strength</span>
+          </div>
+          <select id="select-difficulty" class="setting-select">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span id="lbl-language" class="setting-title">🌐 Language</span>
+            <span class="setting-sub">Choose interface language</span>
+          </div>
+          <select id="select-language" class="setting-select">
+            <option value="en">English</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Game Screen -->
   <div id="game-screen" class="screen">
     <!-- Top HUD -->
