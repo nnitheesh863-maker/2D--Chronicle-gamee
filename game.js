@@ -8,7 +8,7 @@ const SELECTED_CLASS_KEY = 'chronicle_selected_class';
 const UNLOCKED_LEVEL_KEY = 'chronicle_unlocked_level';
 
 const WORLD_LEVELS = [
-  { level: 1, name: 'The Ancient Book', icon: '📖', lockSymbol: '🔒', nodeId: 'start' },
+  { level: 1, name: 'Mysterious Forest', icon: '🌲', lockSymbol: '🔒', nodeId: 'start' },
   { level: 2, name: 'Whispering Oak', icon: '🔥', lockSymbol: '🗝️', nodeId: 'oak_ember' },
   { level: 3, name: 'Sunken Well', icon: '💧', lockSymbol: '⛓️', nodeId: 'woods_shrine' },
   { level: 4, name: 'Sunken Sanctum', icon: '⚔️', lockSymbol: '🛡️', nodeId: 'sanctum_gate' },
@@ -113,14 +113,13 @@ const ENEMIES = {
 
 const STORY_NODES = {
   start: {
-    chapter: 'Chapter I',
-    title: 'The Mysterious Ancient Book',
+    chapter: 'Level 1',
+    title: 'The Mysterious Forest',
     text: [
-      'Beneath the broken cobblestones of Oakhaven, your fingers brush against cold ironbound leather. You unearth a mysterious ancient book—its cover etched with a pulsing sigil, its pages eerily blank.',
-      'As you open it, golden runes materialize in the air: "Three local magical fragments lie scattered nearby—Ember, Mist, and Starlight. Gather them to awaken the Codex and break the Blight."'
+      'You step into the Mysterious Forest, where silver mist curls around ancient pines. The Ancient Book hums in your satchel, its pages revealing your first trial:',
+      '"Find and collect the three Magical Keys hidden among the trees to unlock the path to Level 2." (Use WASD / Arrow Keys or the Touch D-Pad above to move your hero!)'
     ],
     choices: [
-      { text: 'Search the Whispering Oak for the Fragment of Ember', tag: 'Fragment I', next: 'oak_ember', effect: (s) => { s.gold += 15; addChronicle('Unearthed the Ancient Book and set out for the Fragment of Ember.'); } },
       { text: 'Inspect the ruined watchtower for supplies first', tag: 'Stealth Check', req: { stat: 'stealth', val: 8 }, next: 'watchtower_loot', failNext: 'woods_ambush' },
       { text: 'Channel your inner sense to read the book’s hidden runes', tag: 'Arcana Check', req: { stat: 'arcana', val: 8 }, next: 'gate_runes', failNext: 'oak_ember' }
     ]
@@ -932,6 +931,15 @@ function initExploreArena() {
   };
 
   let mote = spawnMote();
+  let forestKeys = [
+    { x: 110, y: 45, collected: false },
+    { x: 520, y: 50, collected: false },
+    { x: 320, y: 140, collected: false }
+  ];
+  let missionComplete = false;
+  const trees = [
+    { x: 55, y: 35 }, { x: 190, y: 135 }, { x: 430, y: 35 }, { x: 585, y: 130 }
+  ];
 
   function spawnMote() {
     return {
@@ -996,6 +1004,39 @@ function initExploreArena() {
       }
       mote = spawnMote();
     }
+
+    // Check 3 Magical Keys collection in Level 1
+    if (state && state.nodeId === 'start' && !missionComplete) {
+      forestKeys.forEach((k) => {
+        if (!k.collected && Math.hypot(player.x - k.x, player.y - k.y) < player.radius + 14) {
+          k.collected = true;
+          const count = forestKeys.filter((fk) => fk.collected).length;
+          addChronicle(`Found Magical Key (${count}/3) in the Mysterious Forest!`);
+          renderAll();
+
+          if (count === 3) {
+            missionComplete = true;
+            const currentUnlocked = parseInt(localStorage.getItem(UNLOCKED_LEVEL_KEY) || '1', 10);
+            if (currentUnlocked < 2) {
+              localStorage.setItem(UNLOCKED_LEVEL_KEY, '2');
+            }
+            addChronicle('Mission Complete! Level 2 (Whispering Oak) is now unlocked!');
+            renderAll();
+            saveGame();
+
+            const choicesEl = document.getElementById('choices-container');
+            if (choicesEl) {
+              const btn = document.createElement('button');
+              btn.className = 'choice-btn';
+              btn.style.borderColor = 'var(--gold-light)';
+              btn.innerHTML = '<span>🎉 Mission Complete! Open World Map (Level 2 Unlocked)</span><span class="choice-tag">Next Level</span>';
+              btn.onclick = () => openWorldMap();
+              choicesEl.prepend(btn);
+            }
+          }
+        }
+      });
+    }
   }
 
   function draw() {
@@ -1009,6 +1050,35 @@ function initExploreArena() {
     }
     for (let y = 0; y < canvas.height; y += 40) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    // Draw Mysterious Forest trees & 3 Magical Keys on Level 1
+    if (state && state.nodeId === 'start') {
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      trees.forEach((t) => ctx.fillText('🌲', t.x, t.y));
+
+      forestKeys.forEach((k) => {
+        if (!k.collected) {
+          ctx.beginPath();
+          ctx.arc(k.x, k.y, 14, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(246, 226, 122, 0.22)';
+          ctx.fill();
+          ctx.font = '20px sans-serif';
+          ctx.fillText('🗝️', k.x, k.y);
+        }
+      });
+
+      const collectedCount = forestKeys.filter((k) => k.collected).length;
+      ctx.font = '600 13px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = missionComplete ? '#34d399' : '#f6e27a';
+      ctx.fillText(
+        missionComplete ? '✅ Mission Complete! Level 2 Unlocked' : `🗝️ Magical Keys: ${collectedCount} / 3`,
+        12,
+        20
+      );
     }
 
     // Draw collectible magical mote
