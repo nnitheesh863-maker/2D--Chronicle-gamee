@@ -379,15 +379,15 @@ const STORY_NODES = {
     ]
   },
   victory: {
-    chapter: 'Level 10 • Epilogue',
+    chapter: 'Level 10 • Final Mystery',
     title: 'Dawn of Oakhaven',
     text: [
-      'With Malakor defeated, the Crown of Ashes shatters into harmless light. The storm parts, revealing the first true sunrise Oakhaven has seen in a decade.',
-      'You have conquered all 10 levels of CHRONICLE! Your legend will be sung for generations.'
+      'With Malakor defeated, the Ancient Codex hovers above the altar, locked by one final Mystery Seal: "Speak the three elements you gathered to awaken the Dawn—Ember, Mist, and..."',
+      'Solve the Final Mystery Puzzle to break the seal and claim your ultimate victory!'
     ],
     choices: [
-      { text: 'Return to World Map', next: 'open_map' },
-      { text: 'Begin a New Chronicle', next: 'restart' }
+      { text: '🔮 Solve the Final Mystery Seal (Starlight)', tag: 'Final Puzzle', next: 'victory_complete', effect: (s) => { s.score = (s.score || 0) + 250; s.gold += 100; SoundManager.playReward(); } },
+      { text: 'Return to World Map', next: 'open_map' }
     ]
   }
 };
@@ -644,6 +644,10 @@ function renderAll() {
 }
 
 function renderNode(nodeId) {
+  if (nodeId === 'victory_complete') {
+    showVictoryScreen();
+    return;
+  }
   if (nodeId === 'open_map') {
     openWorldMap();
     return;
@@ -929,6 +933,20 @@ function handleVictory() {
   renderAll();
   saveGame();
   renderNode(nextNode);
+}
+
+function showVictoryScreen() {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+  document.getElementById('victory-screen').classList.add('active');
+  document.getElementById('vic-name').textContent = state.hero.name;
+  document.getElementById('vic-score').textContent = state.score || 0;
+  document.getElementById('vic-rewards').textContent = `🪙 ${state.gold} Coins • 🗝️ ${state.keys || 0}/3 Keys • 💎 ${state.fragments || 0}/3 Fragments`;
+
+  document.getElementById('btn-vic-map').onclick = () => openWorldMap();
+  document.getElementById('btn-vic-restart').onclick = () => {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  };
 }
 
 function showGameOver() {

@@ -342,6 +342,36 @@
     </nav>
   </div>
 
+  <!-- Victory Screen -->
+  <div id="victory-screen" class="screen">
+    <div class="victory-container">
+      <div class="victory-crown" aria-hidden="true">👑</div>
+      <h1 class="game-title">VICTORY</h1>
+      <p class="game-subtitle">The Ancient Codex is Complete — Oakhaven is Saved!</p>
+      <div class="victory-stats">
+        <div class="victory-stat-box">
+          <span class="victory-lbl">Hero</span>
+          <strong id="vic-name" class="victory-val">Traveler</strong>
+        </div>
+        <div class="victory-stat-box">
+          <span class="victory-lbl">Final Score</span>
+          <strong id="vic-score" class="victory-val">0</strong>
+        </div>
+        <div class="victory-stat-box">
+          <span class="victory-lbl">Rewards</span>
+          <strong id="vic-rewards" class="victory-val">🪙 0 • 🗝️ 0/3 • 💎 0/3</strong>
+        </div>
+      </div>
+      <div class="victory-actions">
+        <button id="btn-vic-map" class="menu-btn menu-btn-secondary">🗺️ World Map</button>
+        <button id="btn-vic-restart" class="menu-btn menu-btn-primary">
+          <span class="menu-btn-glow"></span>
+          <span class="menu-btn-text">⚔️ New Chronicle</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal for Game Menu / Victory / Game Over -->
   <div id="game-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
