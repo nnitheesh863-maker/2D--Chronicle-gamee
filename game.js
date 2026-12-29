@@ -131,6 +131,13 @@ const ENEMIES = {
   }
 };
 
+function unlockNextLevel(nextLvl) {
+  const current = parseInt(localStorage.getItem(UNLOCKED_LEVEL_KEY) || '1', 10);
+  if (nextLvl > current && nextLvl <= 10) {
+    localStorage.setItem(UNLOCKED_LEVEL_KEY, String(nextLvl));
+  }
+}
+
 const STORY_NODES = {
   start: {
     chapter: 'Level 1',
