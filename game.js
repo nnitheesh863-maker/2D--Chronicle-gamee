@@ -932,6 +932,9 @@ function bindUIEvents() {
     });
   });
 
+  // Special Power Button
+  document.getElementById('btn-special-power').addEventListener('click', activateSpecialPower);
+
   // Puzzles Modal
   document.getElementById('btn-puzzles').addEventListener('click', openPuzzleMenu);
 
@@ -993,6 +996,50 @@ function openSettingsModal() {
 
   actions.append(btnEmbers, btnClear, btnClose);
   modal.classList.remove('hidden');
+}
+
+function activateSpecialPower() {
+  if (!state) return;
+  const clsId = state.classId || 'vanguard';
+  let label = '';
+  let color = '#f6e27a';
+
+  if (clsId === 'vanguard') {
+    state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + 25);
+    label = '⚔️ Aegis Surge! (+25 HP)';
+    color = '#f6e27a';
+  } else if (clsId === 'arcanist') {
+    state.hero.mp = Math.min(state.hero.maxMp, state.hero.mp + 25);
+    label = '🔮 Astral Nova! (+25 MP)';
+    color = '#60a5fa';
+  } else {
+    state.gold += 10;
+    state.score = (state.score || 0) + 25;
+    label = '🗡️ Shadow Step! (+10 Coins, +25 Score)';
+    color = '#c084fc';
+  }
+
+  addChronicle(`Activated ${label}`);
+  renderAll();
+  saveGame();
+
+  const overlay = document.getElementById('power-fx-overlay');
+  const ring = document.getElementById('power-fx-ring');
+  const text = document.getElementById('power-fx-text');
+
+  ring.style.borderColor = color;
+  ring.style.boxShadow = `0 0 40px ${color}, inset 0 0 30px ${color}`;
+  text.textContent = label;
+  text.style.textShadow = `0 0 24px ${color}, 0 0 48px ${color}`;
+
+  overlay.classList.remove('hidden');
+  ring.style.animation = 'none';
+  text.style.animation = 'none';
+  void ring.offsetWidth;
+  ring.style.animation = '';
+  text.style.animation = '';
+
+  setTimeout(() => overlay.classList.add('hidden'), 900);
 }
 
 /* ================= ANCIENT PUZZLES ================= */

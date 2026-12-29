@@ -149,6 +149,7 @@
           <span class="res-icon">✨</span>
           <span id="hud-xp">0/100</span>
         </div>
+        <button id="btn-special-power" class="btn btn-gold btn-power" title="Activate Character Special Power">⚡ Power</button>
         <button id="btn-puzzles" class="icon-btn" title="Ancient Puzzles" aria-label="Ancient Puzzles">🧩</button>
         <button id="btn-menu" class="icon-btn" title="Game Menu" aria-label="Game Menu">⚙️</button>
       </div>
@@ -311,6 +312,12 @@
       <div id="puzzle-body" class="puzzle-body"></div>
       <div id="puzzle-actions" class="modal-actions"></div>
     </div>
+  </div>
+
+  <!-- Special Power Visual Effect Overlay -->
+  <div id="power-fx-overlay" class="power-fx-overlay hidden" aria-hidden="true">
+    <div id="power-fx-ring" class="power-fx-ring"></div>
+    <div id="power-fx-text" class="power-fx-text"></div>
   </div>
 
   <script src="game.js"></script>
