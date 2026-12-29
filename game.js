@@ -99,14 +99,34 @@ const ENEMIES = {
     gold: 45,
     loot: { name: 'Aetherial Ward', type: 'armor', def: 6 }
   },
+  veilwarden: {
+    name: 'Ash-Veil Warden',
+    type: 'Construct • Lv. 5',
+    sprite: '🗿',
+    hp: 110,
+    atk: 18,
+    xp: 120,
+    gold: 60,
+    loot: { name: 'Runed Greatsword', type: 'weapon', atk: 11 }
+  },
+  voidstalker: {
+    name: 'Void Stalker',
+    type: 'Shadow • Lv. 7',
+    sprite: '🦇',
+    hp: 125,
+    atk: 20,
+    xp: 150,
+    gold: 75,
+    loot: { name: 'Eclipse Cloak', type: 'armor', def: 9 }
+  },
   malakor: {
     name: 'Malakor, The Ash-Born',
     type: 'Dragonkin Lord • Boss',
     sprite: '🐉',
-    hp: 145,
-    atk: 20,
-    xp: 250,
-    gold: 150,
+    hp: 165,
+    atk: 24,
+    xp: 300,
+    gold: 200,
     isBoss: true
   }
 };
